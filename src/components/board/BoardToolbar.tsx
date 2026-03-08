@@ -1,0 +1,108 @@
+import React from 'react';
+import {
+  PlusIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+  Trash2Icon,
+  SquareIcon,
+  BrainIcon,
+  BoxIcon } from
+'lucide-react';
+import { BoardTheme } from '../../hooks/useBoardTheme';
+interface BoardToolbarProps {
+  onAddNode: () => void;
+  onAddGroup: () => void;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
+  onZoomReset: () => void;
+  onClearAll: () => void;
+  zoom: number;
+  theme: BoardTheme;
+  onToggleTheme: () => void;
+}
+export function BoardToolbar({
+  onAddNode,
+  onAddGroup,
+  onZoomIn,
+  onZoomOut,
+  onZoomReset,
+  onClearAll,
+  zoom,
+  theme,
+  onToggleTheme
+}: BoardToolbarProps) {
+  const handleClear = () => {
+    if (
+    window.confirm(
+      'Are you sure you want to clear the entire board? This cannot be undone.'
+    ))
+    {
+      onClearAll();
+    }
+  };
+  const ToolButton = ({
+    onClick,
+    icon: Icon,
+    title
+
+
+
+
+  }: {onClick: () => void;icon: React.ElementType;title: string;}) =>
+  <button
+    onClick={onClick}
+    title={title}
+    className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground">
+
+      <Icon className="w-4 h-4" />
+    </button>;
+
+  return (
+    <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-1.5 bg-card/90 backdrop-blur-sm border border-border rounded-xl shadow-lg">
+      <ToolButton
+        onClick={onAddNode}
+        icon={PlusIcon}
+        title="Add Thought (double-click canvas)" />
+
+      <ToolButton onClick={onAddGroup} icon={SquareIcon} title="Add Group" />
+
+      <div className="w-px h-6 bg-border mx-1" />
+
+      <ToolButton onClick={onZoomOut} icon={ZoomOutIcon} title="Zoom Out" />
+      <button
+        onClick={onZoomReset}
+        title="Reset View"
+        className="px-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors min-w-[3rem]">
+
+        {Math.round(zoom * 100)}%
+      </button>
+      <ToolButton onClick={onZoomIn} icon={ZoomInIcon} title="Zoom In" />
+
+      <div className="w-px h-6 bg-border mx-1" />
+
+      <button
+        onClick={onToggleTheme}
+        title={
+        theme === 'neuron' ? 'Switch to Clean theme' : 'Switch to Brain theme'
+        }
+        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${theme === 'neuron' ? 'bg-purple-100 text-purple-700 hover:bg-purple-200' : 'bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground'}`}>
+
+        {theme === 'neuron' ?
+        <BrainIcon className="w-4 h-4" /> :
+
+        <BoxIcon className="w-4 h-4" />
+        }
+      </button>
+
+      <div className="w-px h-6 bg-border mx-1" />
+
+      <button
+        onClick={handleClear}
+        title="Clear Board"
+        className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive">
+
+        <Trash2Icon className="w-4 h-4" />
+      </button>
+    </div>);
+
+}

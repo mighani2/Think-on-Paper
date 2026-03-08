@@ -1,0 +1,142 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root {
+    --background: hsl(0 0% 100%);
+    --foreground: hsl(222.2 47.4% 11.2%);
+    --muted: hsl(210 40% 96.1%);
+    --muted-foreground: hsl(215.4 16.3% 46.9%);
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(222.2 47.4% 11.2%);
+    --border: hsl(214.3 31.8% 91.4%);
+    --input: hsl(214.3 31.8% 91.4%);
+    --card: hsl(0 0% 100%);
+    --card-foreground: hsl(222.2 47.4% 11.2%);
+    --primary: hsl(222.2 47.4% 11.2%);
+    --primary-foreground: hsl(210 40% 98%);
+    --secondary: hsl(210 40% 96.1%);
+    --secondary-foreground: hsl(222.2 47.4% 11.2%);
+    --accent: hsl(210 40% 96.1%);
+    --accent-foreground: hsl(222.2 47.4% 11.2%);
+    --destructive: hsl(0 100% 50%);
+    --destructive-foreground: hsl(210 40% 98%);
+    --ring: hsl(215 20.2% 65.1%);
+    --radius: 0.5rem;
+  }
+  :root[class~="dark"] {
+    --background: hsl(224 71% 4%);
+    --foreground: hsl(213 31% 91%);
+    --muted: hsl(223 47% 11%);
+    --muted-foreground: hsl(215.4 16.3% 56.9%);
+    --accent: hsl(216 34% 17%);
+    --accent-foreground: hsl(210 40% 98%);
+    --popover: hsl(224 71% 4%);
+    --popover-foreground: hsl(215 20.2% 65.1%);
+    --border: hsl(216 34% 17%);
+    --input: hsl(216 34% 17%);
+    --card: hsl(224 71% 4%);
+    --card-foreground: hsl(213 31% 91%);
+    --primary: hsl(210 40% 98%);
+    --primary-foreground: hsl(222.2 47.4% 1.2%);
+    --secondary: hsl(222.2 47.4% 11.2%);
+    --secondary-foreground: hsl(210 40% 98%);
+    --destructive: hsl(0 63% 31%);
+    --destructive-foreground: hsl(210 40% 98%);
+    --ring: hsl(216 34% 17%);
+    --radius: 0.5rem;
+  }
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+/* ── React Flow connection feedback ── */
+
+/* When actively drawing a connection, reveal ALL handles on every node */
+.is-connecting .react-flow__handle {
+  opacity: 1 !important;
+  transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+/* Glow effect on handles when hovered during connection drawing */
+.is-connecting .react-flow__handle:hover {
+  transform: scale(1.6) !important;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
+}
+/* Highlight the target node when hovered during connection drawing */
+.is-connecting .react-flow__node:hover {
+  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.4));
+}
+/* When a handle is valid connection target, show it highlighted */
+.react-flow__handle-valid {
+  background: #3b82f6 !important;
+  transform: scale(1.5);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+}
+/* Edge reconnect: show grab cursor on edge endpoints */
+.react-flow__edge .react-flow__edge-interaction {
+  cursor: grab;
+}
+/* ── Rich Text Notes Editor ── */
+.rich-text-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  pointer-events: none;
+  font-style: italic;
+}
+.rich-text-editor h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.5em 0 0.25em;
+  color: var(--foreground);
+}
+.rich-text-editor p {
+  margin: 0.25em 0;
+}
+.rich-text-editor ul,
+.rich-text-editor ol {
+  padding-left: 1.5em;
+  margin: 0.25em 0;
+}
+.rich-text-editor ul {
+  list-style-type: disc;
+}
+.rich-text-editor ol {
+  list-style-type: decimal;
+}
+.rich-text-editor li {
+  margin: 0.15em 0;
+}
+.rich-text-editor blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 0.75em;
+  margin: 0.5em 0;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.rich-text-editor pre {
+  background: var(--muted);
+  border-radius: 0.375rem;
+  padding: 0.5em 0.75em;
+  margin: 0.5em 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8em;
+  overflow-x: auto;
+}
+.rich-text-editor b,
+.rich-text-editor strong {
+  font-weight: 600;
+}
+.rich-text-editor s,
+.rich-text-editor strike {
+  text-decoration: line-through;
+}
