@@ -16,7 +16,7 @@ No test framework is configured.
 - React 18 + TypeScript, Vite 5, Tailwind CSS 3
 - `@xyflow/react` (v12) for the interactive node/edge canvas
 - `lucide-react` for icons, `@emotion/react` for CSS-in-JS
-- Uses legacy `react-dom` render API (`render()` not `createRoot()`)
+- Uses legacy `react-dom` render API (`render()` not `createRoot()`) in `src/index.tsx`
 - Dark mode via Tailwind `selector` strategy with CSS custom properties defined in `src/index.css`
 
 ## Architecture
@@ -39,11 +39,15 @@ No test framework is configured.
 
 **Hooks** (`src/hooks/`):
 - `useBoardTheme` — Context-based theme toggle between `'neuron'` (organic blob shapes, animated synaptic edges) and `'clean'` (rectangular cards, step edges).
-- `useThoughts` — Simple state manager for thoughts/groups (currently unused by the board system which manages its own React Flow state directly).
+- `useThoughts` — Simple state manager for thoughts/groups (currently unused — the board manages its own React Flow state directly).
+
+**Legacy components** (`src/components/`): `BrainDump`, `Distill`, `Reorganize`, `PhaseIndicator`, `ThoughtCard` — These are from an earlier phase-based UI and are not currently used by the board system.
 
 ## Key Patterns
 
 - **Theme system**: Two visual themes (`neuron` / `clean`) affect node shapes, colors, edge rendering, and animations. Theme state lives in `ThinkingBoard` and is distributed via `BoardThemeContext`.
-- **Node ordering**: Group nodes must appear before their children in the nodes array for React Flow parent-child rendering to work correctly.
+- **Node ordering**: Group nodes must appear before their children in the nodes array for React Flow parent-child rendering to work correctly. New groups are prepended with `[newGroup, ...nds]`.
 - **Connection UX**: A CSS class `is-connecting` is toggled on the container during edge drawing to reveal all handles and add hover effects.
+- **Position handling**: Child nodes store relative positions to their parent group. The `toAbsolute` helper and position conversion logic in `onNodeDragStop` handle absolute↔relative conversions when reparenting.
+- **Group deletion**: When a group is deleted, `onNodesChange` intercepts the removal and converts child positions back to absolute before the parent is removed.
 - **All colors are CSS custom properties** defined in `:root` and `:root[class~="dark"]` in `index.css`, mapped through `tailwind.config.js`.

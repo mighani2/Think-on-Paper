@@ -183,9 +183,11 @@ function ThinkingBoardInner() {
     containerRef.current?.classList.remove('is-connecting');
   }, []);
   const handleAddNode = useCallback(() => {
+    const offsetX = (Math.random() - 0.5) * 160;
+    const offsetY = (Math.random() - 0.5) * 120;
     const position = screenToFlowPosition({
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2
+      x: window.innerWidth / 2 + offsetX,
+      y: window.innerHeight / 2 + offsetY
     });
     const newNode: Node = {
       id: crypto.randomUUID(),
@@ -531,6 +533,7 @@ function ThinkingBoardInner() {
           fitView={false}
           deleteKeyCode={['Backspace', 'Delete']}
           multiSelectionKeyCode="Shift"
+          zoomOnDoubleClick={false}
           snapToGrid={false}
           className="thinking-board"
           proOptions={{

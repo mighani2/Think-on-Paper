@@ -283,7 +283,7 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
       <div
         className={`group min-w-[160px] max-w-[280px] transition-all duration-300
           ${isNeuron ? 'neuron-blob shadow-md hover:shadow-lg' : 'rounded-xl shadow-md hover:shadow-lg'}
-          ${selected ? isNeuron ? 'border-2 border-primary/50' : 'ring-2 ring-primary border-primary' : isNeuron ? 'border border-border/50' : 'border border-border'}
+          ${selected ? isNeuron ? 'border border-primary/50 ring-2 ring-primary/30' : 'ring-2 ring-primary border border-primary' : isNeuron ? 'border border-border/50' : 'border border-border'}
           ${isEditing ? isNeuron ? 'ring-2 ring-ring/50' : 'ring-2 ring-ring' : ''}
         `}
         style={{
