@@ -9,9 +9,17 @@ import {
   MinusIcon,
   StickyNoteIcon,
   ChevronDownIcon,
-  ChevronUpIcon } from
+  ChevronUpIcon,
+  HashIcon } from
 'lucide-react';
 import { CustomEdgeData } from './CustomEdge';
+
+const BADGE_COLORS = [
+  '#6366a0', '#3b82f6', '#8b5cf6', '#ec4899',
+  '#ef4444', '#f97316', '#eab308', '#22c55e',
+  '#14b8a6', '#334155',
+];
+
 type HandlePosition = 'top' | 'right' | 'bottom' | 'left';
 interface EdgePanelProps {
   edgeId: string;
@@ -68,6 +76,7 @@ export function EdgePanel({
   const currentSource = sourceHandle as HandlePosition || 'bottom';
   const currentTarget = targetHandle as HandlePosition || 'top';
   const [showNotes, setShowNotes] = useState(!!notes);
+  const [showBadgeColors, setShowBadgeColors] = useState(false);
   const SmallBtn = ({
     active,
     onClick,
@@ -134,6 +143,55 @@ export function EdgePanel({
           <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-400 rounded-full" />
           }
         </button>
+
+        {/* Order number toggle */}
+        <button
+          onClick={() =>
+          onUpdate(edgeId, {
+            showOrder: !data.showOrder
+          })
+          }
+          className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors ${data.showOrder ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent'}`}
+          title={data.showOrder ? 'Hide step number' : 'Show step number'}>
+
+          <HashIcon className="w-4 h-4" />
+        </button>
+
+        {/* Badge color dot + popover */}
+        {data.showOrder &&
+        <div className="relative">
+            <button
+              onClick={() => setShowBadgeColors(!showBadgeColors)}
+              className="w-5 h-5 rounded-full border-2 border-border transition-transform hover:scale-110"
+              style={{ backgroundColor: data.orderColor || '#6366a0' }}
+              title="Badge color" />
+
+            {showBadgeColors &&
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3">
+                <div className="bg-card border border-border rounded-xl shadow-xl px-3 py-2.5 flex gap-2">
+                  {BADGE_COLORS.map((c) => {
+                    const isActive = (data.orderColor || '#6366a0') === c;
+                    return (
+                      <button
+                        key={c}
+                        onClick={() => {
+                          onUpdate(edgeId, { orderColor: c });
+                          setShowBadgeColors(false);
+                        }}
+                        className={`w-5 h-5 rounded-full transition-transform hover:scale-110 ${isActive ? 'ring-2 ring-offset-2 ring-offset-card' : ''}`}
+                        style={{
+                          backgroundColor: c,
+                          ['--tw-ring-color' as string]: isActive ? c : undefined,
+                        }} />
+                    );
+                  })}
+                </div>
+                {/* Arrow */}
+                <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-card border-b border-r border-border rotate-45" />
+              </div>
+            }
+          </div>
+        }
 
         <div className="w-px h-6 bg-border" />
 

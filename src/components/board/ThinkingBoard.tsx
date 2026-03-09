@@ -101,6 +101,9 @@ function ThinkingBoardInner() {
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [guides, setGuides] = useState<GuideLine[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+  const edgeCounterRef = useRef(1);
+  const showOrderRef = useRef(false);
+  const lastSnapRef = useRef<{ nodeId: string; x: number | null; y: number | null }>({ nodeId: '', x: null, y: null });
   const onConnect: OnConnect = useCallback(
     (connection: Connection) => {
       setEdges((eds) =>
@@ -111,7 +114,9 @@ function ThinkingBoardInner() {
           data: {
             label: '',
             direction: 'forward',
-            thickness: 2
+            thickness: 2,
+            orderNumber: edgeCounterRef.current++,
+            showOrder: showOrderRef.current
           },
           ...getMarkers('forward')
         },
@@ -193,6 +198,8 @@ function ThinkingBoardInner() {
   const handleClearAll = useCallback(() => {
     setNodes([]);
     setEdges([]);
+    edgeCounterRef.current = 1;
+    showOrderRef.current = false;
   }, [setNodes, setEdges]);
   const handleZoomReset = useCallback(() => {
     fitView({
@@ -211,6 +218,10 @@ function ThinkingBoardInner() {
   );
   const handleUpdateEdge = useCallback(
     (id: string, newData: Partial<CustomEdgeData>) => {
+      // When showOrder is toggled, update the global default for new edges
+      if (newData.showOrder !== undefined) {
+        showOrderRef.current = newData.showOrder;
+      }
       setEdges((eds) =>
       eds.map((edge) => {
         if (edge.id === id) {
@@ -289,6 +300,8 @@ function ThinkingBoardInner() {
         snapY
       } = getAlignmentGuides(draggedRect, otherRects);
       setGuides(newGuides);
+      // Track snapped position so onNodeDragStop can apply it definitively
+      lastSnapRef.current = { nodeId: draggedNode.id, x: snapX, y: snapY };
       // Apply snapping
       if (snapX !== null || snapY !== null) {
         setNodes((nds) =>
@@ -314,6 +327,13 @@ function ThinkingBoardInner() {
       setGuides([]);
       // Only process thought nodes
       if (draggedNode.type !== 'thought') return;
+
+      // Use the last snapped position from onNodeDrag if available
+      const snap = lastSnapRef.current;
+      const hasSnap = snap.nodeId === draggedNode.id;
+      const finalX = hasSnap && snap.x !== null ? snap.x : draggedNode.position.x;
+      const finalY = hasSnap && snap.y !== null ? snap.y : draggedNode.position.y;
+      lastSnapRef.current = { nodeId: '', x: null, y: null };
       // Check which group (if any) the dragged node intersects with
       const intersecting = getIntersectingNodes(draggedNode);
       const targetGroup = intersecting.find((n) => n.type === 'group');
@@ -325,12 +345,11 @@ function ThinkingBoardInner() {
         if (targetGroup && isTargetLocked) {
           // Node dropped inside a locked group — make it a child
           if (node.parentId === targetGroup.id) {
-            // Already a child of this group, no change needed
-            return node;
+            return { ...node, position: { x: finalX - targetGroup.position.x, y: finalY - targetGroup.position.y } };
           }
           // Calculate relative position to the group
-          let absoluteX = draggedNode.position.x;
-          let absoluteY = draggedNode.position.y;
+          let absoluteX = finalX;
+          let absoluteY = finalY;
           // If the node was previously a child of another group, convert to absolute first
           if (node.parentId) {
             const oldParent = nds.find((n) => n.id === node.parentId);
@@ -357,7 +376,7 @@ function ThinkingBoardInner() {
             currentParent?.data?.locked === true &&
             targetGroup?.id === node.parentId)
             {
-              return node;
+              return { ...node, position: { x: finalX, y: finalY } };
             }
             const parentX = currentParent?.position.x || 0;
             const parentY = currentParent?.position.y || 0;
@@ -365,13 +384,14 @@ function ThinkingBoardInner() {
               ...node,
               parentId: undefined,
               position: {
-                x: draggedNode.position.x + parentX,
-                y: draggedNode.position.y + parentY
+                x: finalX + parentX,
+                y: finalY + parentY
               },
               expandParent: undefined
             };
           }
-          return node;
+          // No group involvement — apply snapped position
+          return { ...node, position: { x: finalX, y: finalY } };
         }
       })
       );

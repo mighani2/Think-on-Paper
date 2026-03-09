@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import '@xyflow/react/dist/style.css';
 import {
   BaseEdge,
   EdgeLabelRenderer,
   EdgeProps,
   getBezierPath,
-  getSmoothStepPath } from
+  getSmoothStepPath,
+  useReactFlow } from
 '@xyflow/react';
 import { useBoardTheme } from '../../hooks/useBoardTheme';
 export interface CustomEdgeData {
@@ -13,6 +14,10 @@ export interface CustomEdgeData {
   direction?: 'forward' | 'reverse' | 'both';
   thickness?: 1 | 2 | 4;
   notes?: string;
+  orderNumber?: number;
+  showOrder?: boolean;
+  orderPosition?: number;
+  orderColor?: string;
 }
 const NEURON_EDGE_COLOR = '#6366a0';
 const CLEAN_EDGE_COLOR = '#1e293b';
@@ -48,8 +53,53 @@ export function CustomEdge({
   const thickness = edgeData.thickness || 2;
   const label = edgeData.label || '';
   const hasNotes = !!(edgeData.notes && edgeData.notes.trim());
+  const orderNumber = edgeData.orderNumber;
   const isReverse = edgeData.direction === 'reverse';
   const EDGE_COLOR = isNeuron ? NEURON_EDGE_COLOR : CLEAN_EDGE_COLOR;
+  const { screenToFlowPosition, setEdges } = useReactFlow();
+
+  // Quadratic bezier through source, midpoint, target to approximate the edge curve
+  const getPointOnEdge = useCallback((t: number) => ({
+    x: (1 - t) * (1 - t) * sourceX + 2 * (1 - t) * t * labelX + t * t * targetX,
+    y: (1 - t) * (1 - t) * sourceY + 2 * (1 - t) * t * labelY + t * t * targetY,
+  }), [sourceX, sourceY, labelX, labelY, targetX, targetY]);
+
+  const orderPos = edgeData.orderPosition ?? 0.15;
+  const badgePoint = getPointOnEdge(orderPos);
+
+  // Find closest t on the edge curve to a given flow-coordinate point
+  const findClosestT = useCallback((px: number, py: number) => {
+    let bestT = 0;
+    let bestDist = Infinity;
+    for (let t = 0; t <= 1; t += 0.02) {
+      const p = getPointOnEdge(t);
+      const d = (p.x - px) ** 2 + (p.y - py) ** 2;
+      if (d < bestDist) { bestDist = d; bestT = t; }
+    }
+    return Math.max(0.05, Math.min(0.95, bestT));
+  }, [getPointOnEdge]);
+
+  const onBadgeMouseDown = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+
+    const onMouseMove = (moveEvent: MouseEvent) => {
+      const flowPos = screenToFlowPosition({ x: moveEvent.clientX, y: moveEvent.clientY });
+      const newT = findClosestT(flowPos.x, flowPos.y);
+      setEdges((eds) => eds.map((edge) =>
+        edge.id === id ? { ...edge, data: { ...edge.data, orderPosition: newT } } : edge
+      ));
+    };
+
+    const onMouseUp = () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  }, [id, screenToFlowPosition, findClosestT, setEdges]);
+
   return (
     <>
       {isNeuron &&
@@ -119,6 +169,27 @@ export function CustomEdge({
         opacity={0.8}
         className="pointer-events-none" />
 
+      }
+
+      {/* Order number badge — draggable along edge */}
+      {orderNumber && edgeData.showOrder &&
+      <EdgeLabelRenderer>
+          <div
+          onMouseDown={onBadgeMouseDown}
+          style={{
+            position: 'absolute',
+            transform: `translate(-50%, -50%) translate(${badgePoint.x}px,${badgePoint.y}px)`,
+            pointerEvents: 'all',
+            cursor: 'grab',
+          }}
+          className="nodrag nopan">
+            <div
+              className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow-sm text-white"
+              style={{ backgroundColor: edgeData.orderColor || (isNeuron ? '#6366a0' : '#334155') }}>
+              {orderNumber}
+            </div>
+          </div>
+        </EdgeLabelRenderer>
       }
 
       {/* Label + notes indicator */}
