@@ -18,6 +18,7 @@ import {
   useViewport,
   OnSelectionChangeParams,
   NodeDragHandler,
+  NodeChange,
   reconnectEdge,
   OnReconnect } from
 '@xyflow/react';
@@ -86,7 +87,48 @@ const defaultEdgeOptions = {
   ...getMarkers('forward')
 };
 function ThinkingBoardInner() {
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [nodes, setNodes, rawOnNodesChange] = useNodesState([]);
+
+  // Wrap onNodesChange to convert child positions to absolute when a group is deleted
+  const onNodesChange = useCallback(
+    (changes: NodeChange[]) => {
+      const removedIds = new Set(
+        changes
+          .filter((c) => c.type === 'remove')
+          .map((c) => c.id)
+      );
+
+      if (removedIds.size > 0) {
+        // Find groups being removed and fix their children's positions
+        setNodes((nds) => {
+          const removedGroups = nds.filter(
+            (n) => n.type === 'group' && removedIds.has(n.id)
+          );
+          if (removedGroups.length === 0) return nds;
+
+          const groupMap = new Map(removedGroups.map((g) => [g.id, g]));
+          return nds.map((node) => {
+            if (node.parentId && groupMap.has(node.parentId)) {
+              const parent = groupMap.get(node.parentId)!;
+              return {
+                ...node,
+                parentId: undefined,
+                expandParent: undefined,
+                position: {
+                  x: node.position.x + parent.position.x,
+                  y: node.position.y + parent.position.y,
+                },
+              };
+            }
+            return node;
+          });
+        });
+      }
+
+      rawOnNodesChange(changes);
+    },
+    [setNodes, rawOnNodesChange]
+  );
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [boardTheme, setBoardTheme] = useState<BoardTheme>('neuron');
   const {
@@ -271,6 +313,23 @@ function ThinkingBoardInner() {
     },
     [deleteElements]
   );
+  // Helper to convert a node's position to absolute coordinates
+  const toAbsolute = useCallback(
+    (node: { position: { x: number; y: number }; parentId?: string }) => {
+      let x = node.position.x;
+      let y = node.position.y;
+      if (node.parentId) {
+        const parent = nodes.find((n) => n.id === node.parentId);
+        if (parent) {
+          x += parent.position.x;
+          y += parent.position.y;
+        }
+      }
+      return { x, y };
+    },
+    [nodes]
+  );
+
   // Alignment guides during drag
   const onNodeDrag: NodeDragHandler = useCallback(
     (_event, draggedNode) => {
@@ -278,47 +337,63 @@ function ThinkingBoardInner() {
         setGuides([]);
         return;
       }
+      const draggedAbs = toAbsolute(draggedNode);
       const draggedRect = {
         id: draggedNode.id,
-        x: draggedNode.position.x,
-        y: draggedNode.position.y,
+        x: draggedAbs.x,
+        y: draggedAbs.y,
         width: draggedNode.measured?.width || 160,
-        height: draggedNode.measured?.height || 60
+        height: draggedNode.measured?.height || 60,
       };
-      const otherRects = nodes.
-      filter((n) => n.id !== draggedNode.id && n.type === 'thought').
-      map((n) => ({
-        id: n.id,
-        x: n.position.x,
-        y: n.position.y,
-        width: n.measured?.width || 160,
-        height: n.measured?.height || 60
-      }));
+      const otherRects = nodes
+        .filter((n) => n.id !== draggedNode.id && n.type === 'thought')
+        .map((n) => {
+          const abs = toAbsolute(n);
+          return {
+            id: n.id,
+            x: abs.x,
+            y: abs.y,
+            width: n.measured?.width || 160,
+            height: n.measured?.height || 60,
+          };
+        });
       const {
         guides: newGuides,
-        snapX,
-        snapY
+        snapX: absSnapX,
+        snapY: absSnapY,
       } = getAlignmentGuides(draggedRect, otherRects);
       setGuides(newGuides);
+
+      // Convert absolute snap back to relative for the node's actual position
+      let relSnapX = absSnapX;
+      let relSnapY = absSnapY;
+      if (draggedNode.parentId) {
+        const parent = nodes.find((n) => n.id === draggedNode.parentId);
+        if (parent) {
+          if (relSnapX !== null) relSnapX -= parent.position.x;
+          if (relSnapY !== null) relSnapY -= parent.position.y;
+        }
+      }
+
       // Track snapped position so onNodeDragStop can apply it definitively
-      lastSnapRef.current = { nodeId: draggedNode.id, x: snapX, y: snapY };
+      lastSnapRef.current = { nodeId: draggedNode.id, x: relSnapX, y: relSnapY };
       // Apply snapping
-      if (snapX !== null || snapY !== null) {
+      if (relSnapX !== null || relSnapY !== null) {
         setNodes((nds) =>
-        nds.map((n) => {
-          if (n.id !== draggedNode.id) return n;
-          return {
-            ...n,
-            position: {
-              x: snapX !== null ? snapX : n.position.x,
-              y: snapY !== null ? snapY : n.position.y
-            }
-          };
-        })
+          nds.map((n) => {
+            if (n.id !== draggedNode.id) return n;
+            return {
+              ...n,
+              position: {
+                x: relSnapX !== null ? relSnapX : n.position.x,
+                y: relSnapY !== null ? relSnapY : n.position.y,
+              },
+            };
+          })
         );
       }
     },
-    [nodes, setNodes]
+    [nodes, setNodes, toAbsolute]
   );
   // When a node stops being dragged, check if it landed inside a group
   const onNodeDragStop: NodeDragHandler = useCallback(

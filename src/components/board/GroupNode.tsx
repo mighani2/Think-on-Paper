@@ -101,14 +101,14 @@ export function GroupNode({
       // Get group dimensions from the internal node
       const groupInternal = nodeLookup.get(id);
       const gw =
-      groupInternal?.style?.width as number ||
       groupInternal?.measured?.width ||
       width ||
+      (typeof groupInternal?.style?.width === 'number' ? groupInternal.style.width : parseFloat(String(groupInternal?.style?.width))) ||
       300;
       const gh =
-      groupInternal?.style?.height as number ||
       groupInternal?.measured?.height ||
       height ||
+      (typeof groupInternal?.style?.height === 'number' ? groupInternal.style.height : parseFloat(String(groupInternal?.style?.height))) ||
       200;
       setNodes((nds) => {
         // First pass: update nodes
