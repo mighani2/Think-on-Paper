@@ -6,10 +6,25 @@ import {
   useReactFlow,
   useStore } from
 '@xyflow/react';
-import { XIcon, LockIcon, UnlockIcon } from 'lucide-react';
+import { XIcon, LockIcon, UnlockIcon, PaletteIcon } from 'lucide-react';
+import { useBoardTheme } from '../../hooks/useBoardTheme';
+
+const GROUP_COLORS = [
+  { name: 'Default', border: 'hsl(var(--primary))', bg: 'hsl(var(--primary) / 0.06)' },
+  { name: 'Rose',    border: '#e11d48', bg: '#fff1f2' },
+  { name: 'Orange',  border: '#ea580c', bg: '#fff7ed' },
+  { name: 'Amber',   border: '#d97706', bg: '#fffbeb' },
+  { name: 'Green',   border: '#16a34a', bg: '#f0fdf4' },
+  { name: 'Teal',    border: '#0d9488', bg: '#f0fdfa' },
+  { name: 'Blue',    border: '#2563eb', bg: '#eff6ff' },
+  { name: 'Violet',  border: '#7c3aed', bg: '#f5f3ff' },
+  { name: 'Pink',    border: '#db2777', bg: '#fdf2f8' },
+];
+
 export interface GroupNodeData {
   label: string;
   locked?: boolean;
+  color?: string;
   [key: string]: unknown;
 }
 export function GroupNode({
@@ -23,11 +38,15 @@ export function GroupNode({
 }: NodeProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editLabel, setEditLabel] = useState((data as GroupNodeData).label);
+  const [showColorPicker, setShowColorPicker] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { setNodes, deleteElements } = useReactFlow();
   const nodeLookup = useStore((s) => s.nodeLookup);
+  const { theme } = useBoardTheme();
   const groupData = data as GroupNodeData;
   const isLocked = groupData.locked ?? false;
+  const groupColor = groupData.color || '';
+  const colorEntry = GROUP_COLORS.find((c) => c.border === groupColor);
   useEffect(() => {
     setEditLabel(groupData.label);
   }, [groupData.label]);
@@ -58,6 +77,21 @@ export function GroupNode({
     }
     setIsEditing(false);
   }, [editLabel, groupData.label, id, setNodes]);
+  const handleColorChange = useCallback(
+    (color: string) => {
+      setNodes((nds) =>
+        nds.map((n) =>
+          n.id === id ? { ...n, data: { ...n.data, color } } : n
+        )
+      );
+      setShowColorPicker(false);
+    },
+    [id, setNodes]
+  );
+  // Close color picker when deselected
+  useEffect(() => {
+    if (!selected) setShowColorPicker(false);
+  }, [selected]);
   const handleDelete = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -193,23 +227,41 @@ export function GroupNode({
     height]
 
   );
+  // Build border/bg styles: custom color overrides the default primary-based classes
+  const hasCustomColor = !!colorEntry && colorEntry.name !== 'Default';
+  const borderStyle: React.CSSProperties = hasCustomColor
+    ? {
+        borderColor: selected ? colorEntry.border : colorEntry.border + 'aa',
+        backgroundColor: colorEntry.bg,
+      }
+    : {};
+
   return (
     <div
-      className={`group w-full h-full rounded-xl transition-colors
+      style={borderStyle}
+      className={`group w-full h-full rounded-xl transition-colors pointer-events-none
         ${isLocked ? 'border-2 border-solid' : 'border-2 border-dashed'}
-        ${selected ? 'border-primary/60 bg-primary/10' : isLocked ? 'border-primary/40 bg-primary/5 hover:border-primary/50 hover:bg-primary/10' : 'border-primary/30 bg-primary/5 hover:border-primary/50 hover:bg-primary/10'}
+        ${hasCustomColor
+          ? ''
+          : selected
+            ? 'border-primary/60 bg-primary/10'
+            : isLocked
+              ? 'border-primary/40 bg-primary/5'
+              : 'border-primary/30 bg-primary/5'
+        }
       `}>
 
       {/* Resize control */}
       <NodeResizeControl
         minWidth={120}
         minHeight={80}
-        className="!bg-transparent !border-none">
+        className="!bg-transparent !border-none pointer-events-auto">
 
-        <div className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className={`absolute bottom-0 right-0 w-4 h-4 cursor-se-resize transition-opacity ${selected ? 'opacity-100' : 'opacity-0'}`}>
           <svg
             viewBox="0 0 10 10"
-            className="w-full h-full text-primary/50 fill-current">
+            className="w-full h-full fill-current"
+            style={{ color: hasCustomColor ? colorEntry.border + '88' : 'hsl(var(--primary) / 0.5)' }}>
 
             <polygon points="10,0 10,10 0,10" />
           </svg>
@@ -217,10 +269,11 @@ export function GroupNode({
       </NodeResizeControl>
 
       {/* Header: Label + Lock toggle */}
-      <div className="absolute -top-3 left-4 flex items-center gap-1">
+      <div className="absolute -top-3 left-4 flex items-center gap-1 pointer-events-auto">
         {/* Label */}
         <div
-          className="bg-card/90 backdrop-blur-sm px-2 py-0.5 rounded-md border border-primary/20 shadow-sm"
+          className="bg-card/90 backdrop-blur-sm px-2 py-0.5 rounded-md border shadow-sm"
+          style={hasCustomColor ? { borderColor: colorEntry.border + '55' } : { borderColor: 'hsl(var(--primary) / 0.2)' }}
           onDoubleClick={(e) => {
             e.stopPropagation();
             setIsEditing(true);
@@ -240,11 +293,15 @@ export function GroupNode({
                 setEditLabel(groupData.label);
               }
             }}
-            className="bg-transparent border-none outline-none text-sm font-semibold text-primary w-32 nodrag"
+            className="bg-transparent border-none outline-none text-sm font-semibold w-32 nodrag"
+            style={{ color: hasCustomColor ? colorEntry.border : 'hsl(var(--primary))' }}
             onMouseDown={(e) => e.stopPropagation()} /> :
 
 
-          <span className="text-sm font-semibold text-primary/80 select-none">
+          <span
+            className="text-sm font-semibold select-none"
+            style={{ color: hasCustomColor ? colorEntry.border : 'hsl(var(--primary) / 0.8)' }}
+          >
               {groupData.label}
             </span>
           }
@@ -269,11 +326,46 @@ export function GroupNode({
           <UnlockIcon className="w-3 h-3" />
           }
         </button>
+
+        {/* Color picker toggle */}
+        <div className="relative">
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowColorPicker((v) => !v); }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={`w-6 h-6 rounded-md flex items-center justify-center transition-all shadow-sm border nodrag ${selected ? 'opacity-100' : 'opacity-0'}
+              bg-card/90 backdrop-blur-sm border-primary/20 hover:bg-accent hover:text-accent-foreground
+            `}
+            style={hasCustomColor ? { color: colorEntry.border } : {}}
+            title="Group color"
+          >
+            <PaletteIcon className="w-3 h-3" />
+          </button>
+
+          {showColorPicker && (
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-30">
+              <div className="bg-card border border-border rounded-lg shadow-xl p-2 flex gap-1.5">
+                {GROUP_COLORS.map((c) => {
+                  const isActive = c.name === 'Default' ? !hasCustomColor : groupColor === c.border;
+                  return (
+                    <button
+                      key={c.name}
+                      onClick={(e) => { e.stopPropagation(); handleColorChange(c.name === 'Default' ? '' : c.border); }}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      className={`w-5 h-5 rounded-full border-2 transition-transform hover:scale-110 nodrag ${isActive ? 'ring-2 ring-offset-1 ring-foreground/30 scale-110' : ''}`}
+                      style={{ borderColor: c.border, backgroundColor: c.bg }}
+                      title={c.name}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Delete button */}
       <button
-        className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:scale-110 z-10"
+        className={`absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center transition-opacity shadow-sm hover:scale-110 z-10 pointer-events-auto ${selected ? 'opacity-100' : 'opacity-0'}`}
         onClick={handleDelete}
         onMouseDown={(e) => e.stopPropagation()}>
 
