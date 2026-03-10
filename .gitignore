@@ -8,6 +8,9 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+server/.env
+server/node_modules
+memory.db
 dist
 dist-ssr
 *.local

@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useRef } from 'react';
+import React, { useCallback, useState, useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
 import {
   ReactFlow,
   Background,
@@ -34,6 +34,38 @@ import {
   getAlignmentGuides } from
 './AlignmentGuides';
 import { BoardThemeContext, BoardTheme } from '../../hooks/useBoardTheme';
+import { serializeNodes, serializeEdges } from '../../lib/canvasSerializer';
+
+export interface ThinkingBoardProps {
+  initialData?: {
+    nodes: Node[];
+    edges: Edge[];
+    theme: BoardTheme;
+    viewport: { x: number; y: number; zoom: number };
+    edgeCounter: number;
+    showOrder: boolean;
+  };
+  onCanvasChange?: (state: {
+    nodes: unknown[];
+    edges: unknown[];
+    theme: string;
+    viewport: { x: number; y: number; zoom: number };
+    edgeCounter: number;
+    showOrder: boolean;
+  }) => void;
+}
+
+export interface ThinkingBoardHandle {
+  getState: () => {
+    nodes: unknown[];
+    edges: unknown[];
+    theme: string;
+    viewport: { x: number; y: number; zoom: number };
+    edgeCounter: number;
+    showOrder: boolean;
+  };
+}
+
 const nodeTypes: NodeTypes = {
   thought: ThoughtNode,
   group: GroupNode
@@ -86,8 +118,11 @@ const defaultEdgeOptions = {
   },
   ...getMarkers('forward')
 };
-function ThinkingBoardInner() {
-  const [nodes, setNodes, rawOnNodesChange] = useNodesState([]);
+const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(function ThinkingBoardInner(
+  { initialData, onCanvasChange },
+  ref
+) {
+  const [nodes, setNodes, rawOnNodesChange] = useNodesState(initialData?.nodes || []);
 
   // Wrap onNodesChange to convert child positions to absolute when a group is deleted
   const onNodesChange = useCallback(
@@ -129,8 +164,8 @@ function ThinkingBoardInner() {
     },
     [setNodes, rawOnNodesChange]
   );
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
-  const [boardTheme, setBoardTheme] = useState<BoardTheme>('neuron');
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialData?.edges || []);
+  const [boardTheme, setBoardTheme] = useState<BoardTheme>(initialData?.theme || 'neuron');
   const {
     zoomIn,
     zoomOut,
@@ -143,8 +178,10 @@ function ThinkingBoardInner() {
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const [guides, setGuides] = useState<GuideLine[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
-  const edgeCounterRef = useRef(1);
-  const showOrderRef = useRef(false);
+  const edgeCounterRef = useRef(initialData?.edgeCounter || 1);
+  const showOrderRef = useRef(initialData?.showOrder || false);
+  const initialViewportRef = useRef(initialData?.viewport);
+  const hasRestoredViewport = useRef(false);
   const lastSnapRef = useRef<{ nodeId: string; x: number | null; y: number | null }>({ nodeId: '', x: null, y: null });
   const onConnect: OnConnect = useCallback(
     (connection: Connection) => {
@@ -475,9 +512,46 @@ function ThinkingBoardInner() {
     },
     [nodes, setNodes, getIntersectingNodes]
   );
+  // Expose state via ref for parent
+  useImperativeHandle(ref, () => ({
+    getState: () => ({
+      nodes: serializeNodes(nodes),
+      edges: serializeEdges(edges),
+      theme: boardTheme,
+      viewport,
+      edgeCounter: edgeCounterRef.current,
+      showOrder: showOrderRef.current,
+    }),
+  }), [nodes, edges, boardTheme, viewport]);
+
+  // Notify parent of canvas changes for autosave
+  const isInitialMount = useRef(true);
+  useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    onCanvasChange?.({
+      nodes: serializeNodes(nodes),
+      edges: serializeEdges(edges),
+      theme: boardTheme,
+      viewport,
+      edgeCounter: edgeCounterRef.current,
+      showOrder: showOrderRef.current,
+    });
+  }, [nodes, edges, boardTheme]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggleTheme = useCallback(() => {
     setBoardTheme((t) => t === 'neuron' ? 'clean' : 'neuron');
   }, []);
+  const { setViewport: setFlowViewport } = useReactFlow();
+  const handleInit = useCallback(() => {
+    if (initialViewportRef.current && !hasRestoredViewport.current) {
+      hasRestoredViewport.current = true;
+      setFlowViewport(initialViewportRef.current, { duration: 0 });
+    }
+  }, [setFlowViewport]);
+
   const selectedEdge = edges.find((e) => e.id === selectedEdgeId);
   return (
     <BoardThemeContext.Provider
@@ -520,6 +594,7 @@ function ThinkingBoardInner() {
           onSelectionChange={onSelectionChange}
           onNodeDrag={onNodeDrag}
           onNodeDragStop={onNodeDragStop}
+          onInit={handleInit}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           defaultEdgeOptions={defaultEdgeOptions}
@@ -559,13 +634,17 @@ function ThinkingBoardInner() {
           targetHandle={selectedEdge.targetHandle}
           onUpdate={handleUpdateEdge}
           onUpdateHandles={handleUpdateEdgeHandles}
-          onDelete={handleDeleteEdge} />
+          onDelete={handleDeleteEdge}
+          allLabels={[...new Set(edges.map(e => (e.data as CustomEdgeData)?.label).filter((l): l is string => !!l))]} />
 
         }
       </div>
     </BoardThemeContext.Provider>);
 
-}
-export function ThinkingBoard() {
-  return <ThinkingBoardInner />;
-}
+});
+
+export const ThinkingBoard = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(
+  function ThinkingBoard(props, ref) {
+    return <ThinkingBoardInner ref={ref} {...props} />;
+  }
+);

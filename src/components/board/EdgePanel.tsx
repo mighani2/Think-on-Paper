@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ArrowRightIcon,
   ArrowLeftIcon,
@@ -13,6 +13,14 @@ import {
   HashIcon } from
 'lucide-react';
 import { CustomEdgeData } from './CustomEdge';
+
+const PRESET_LABELS: { category: string; labels: string[] }[] = [
+  { category: 'Logical', labels: ['supports', 'contradicts', 'assumes'] },
+  { category: 'Causal', labels: ['causes', 'enables', 'prevents'] },
+  { category: 'Sequential', labels: ['leads to', 'depends on', 'follows from'] },
+  { category: 'Comparative', labels: ['similar to', 'alternative to', 'differs from'] },
+  { category: 'Reflective', labels: ['questions', 'refines', 'examples'] },
+];
 
 const BADGE_COLORS = [
   '#6366a0', '#3b82f6', '#8b5cf6', '#ec4899',
@@ -33,6 +41,7 @@ interface EdgePanelProps {
   targetHandle: string)
   => void;
   onDelete: (id: string) => void;
+  allLabels?: string[];
 }
 const handleOptions: {
   value: HandlePosition;
@@ -67,7 +76,8 @@ export function EdgePanel({
   targetHandle,
   onUpdate,
   onUpdateHandles,
-  onDelete
+  onDelete,
+  allLabels = []
 }: EdgePanelProps) {
   const direction = data.direction || 'forward';
   const thickness = data.thickness || 2;
@@ -77,6 +87,35 @@ export function EdgePanel({
   const currentTarget = targetHandle as HandlePosition || 'top';
   const [showNotes, setShowNotes] = useState(!!notes);
   const [showBadgeColors, setShowBadgeColors] = useState(false);
+  const [showLabelPresets, setShowLabelPresets] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(-1);
+  const labelDropdownRef = useRef<HTMLDivElement>(null);
+  const labelInputRef = useRef<HTMLInputElement>(null);
+
+  // Combine preset labels and existing labels for suggestions
+  const allPresetLabels = PRESET_LABELS.flatMap(g => g.labels);
+  const allSuggestionLabels = [...new Set([...allLabels, ...allPresetLabels])];
+  const filteredSuggestions = label.trim()
+    ? allSuggestionLabels.filter(l => l.toLowerCase().includes(label.toLowerCase()) && l.toLowerCase() !== label.toLowerCase())
+    : [];
+
+  // Reset selection when suggestions change
+  useEffect(() => {
+    setSelectedSuggestionIndex(-1);
+  }, [label]);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    if (!showLabelPresets) return;
+    const handleClick = (e: MouseEvent) => {
+      if (labelDropdownRef.current && !labelDropdownRef.current.contains(e.target as Node)) {
+        setShowLabelPresets(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showLabelPresets]);
   const SmallBtn = ({
     active,
     onClick,
@@ -117,17 +156,108 @@ export function EdgePanel({
 
       {/* Main toolbar row */}
       <div className="p-2 flex items-center gap-2.5">
-        {/* Label Input */}
-        <input
-          type="text"
-          value={label}
-          onChange={(e) =>
-          onUpdate(edgeId, {
-            label: e.target.value
-          })
-          }
-          placeholder="Add label..."
-          className="h-8 w-28 bg-transparent border-none focus:ring-0 text-sm placeholder:text-muted-foreground px-2" />
+        {/* Label Input with Presets */}
+        <div className="relative" ref={labelDropdownRef}>
+          <div className="flex items-center">
+            <input
+              ref={labelInputRef}
+              type="text"
+              value={label}
+              onChange={(e) => {
+                onUpdate(edgeId, { label: e.target.value });
+                setShowSuggestions(true);
+                setShowLabelPresets(false);
+              }}
+              onFocus={() => { if (label.trim()) setShowSuggestions(true); }}
+              onBlur={() => { setTimeout(() => setShowSuggestions(false), 150); }}
+              onKeyDown={(e) => {
+                if (!showSuggestions || filteredSuggestions.length === 0) return;
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  setSelectedSuggestionIndex(i => Math.min(i + 1, filteredSuggestions.length - 1));
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  setSelectedSuggestionIndex(i => Math.max(i - 1, 0));
+                } else if (e.key === 'Enter' && selectedSuggestionIndex >= 0) {
+                  e.preventDefault();
+                  onUpdate(edgeId, { label: filteredSuggestions[selectedSuggestionIndex] });
+                  setShowSuggestions(false);
+                } else if (e.key === 'Escape') {
+                  setShowSuggestions(false);
+                }
+              }}
+              placeholder="Add label..."
+              className="h-8 w-28 bg-transparent border-none focus:ring-0 text-sm placeholder:text-muted-foreground px-2"
+              onMouseDown={(e) => e.stopPropagation()} />
+            <button
+              onClick={() => { setShowLabelPresets(!showLabelPresets); setShowSuggestions(false); }}
+              className={`w-6 h-8 flex items-center justify-center transition-colors rounded-md ${showLabelPresets ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+              title="Preset labels">
+              <ChevronDownIcon className={`w-3.5 h-3.5 transition-transform ${showLabelPresets ? 'rotate-180' : ''}`} />
+            </button>
+          </div>
+
+          {/* Autocomplete suggestions */}
+          {showSuggestions && filteredSuggestions.length > 0 && !showLabelPresets && (
+            <div className="absolute bottom-full left-0 mb-3 w-48 bg-card border border-border rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="max-h-48 overflow-y-auto py-1">
+                {filteredSuggestions.map((suggestion, index) => (
+                  <button
+                    key={suggestion}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      onUpdate(edgeId, { label: suggestion });
+                      setShowSuggestions(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 text-sm transition-colors ${
+                      index === selectedSuggestionIndex
+                        ? 'bg-accent text-primary font-medium'
+                        : 'text-foreground hover:bg-accent'
+                    }`}>
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {showLabelPresets && (
+            <div className="absolute bottom-full left-0 mb-3 w-56 bg-card border border-border rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="max-h-64 overflow-y-auto py-1">
+                {PRESET_LABELS.map((group) => (
+                  <div key={group.category}>
+                    <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {group.category}
+                    </div>
+                    {group.labels.map((preset) => (
+                      <button
+                        key={preset}
+                        onClick={() => {
+                          onUpdate(edgeId, { label: preset });
+                          setShowLabelPresets(false);
+                        }}
+                        className={`w-full text-left px-3 py-1.5 text-sm hover:bg-accent transition-colors ${label === preset ? 'text-primary font-medium bg-accent/50' : 'text-foreground'}`}>
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              {label && (
+                <div className="border-t border-border">
+                  <button
+                    onClick={() => {
+                      onUpdate(edgeId, { label: '' });
+                      setShowLabelPresets(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent transition-colors">
+                    Clear label
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
 
         <div className="w-px h-6 bg-border" />

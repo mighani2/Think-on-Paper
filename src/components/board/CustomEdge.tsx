@@ -11,6 +11,7 @@ import { useBoardTheme } from '../../hooks/useBoardTheme';
 
 export interface CustomEdgeData {
   label?: string;
+  labelPosition?: number;
   direction?: 'forward' | 'reverse' | 'both';
   thickness?: 1 | 2 | 4;
   notes?: string;
@@ -131,6 +132,41 @@ function buildCustomStepPath(
 
   const isSourceH = sp === Position.Left || sp === Position.Right;
   const isTargetH = tp === Position.Left || tp === Position.Right;
+
+  // Snap threshold: if source and target are nearly aligned, use a straight line
+  const SNAP_THRESHOLD = 10;
+
+  // Straight-line fast path: aligned H→H or V→V connections
+  if (isSourceH && isTargetH && Math.abs(sy - ty) < SNAP_THRESHOLD && !bendOffset) {
+    const midY = (sy + ty) / 2;
+    const path = `M ${sx},${midY} L ${tx},${midY}`;
+    return {
+      path,
+      labelX: (sx + tx) / 2,
+      labelY: midY,
+      handleX: (sx + tx) / 2,
+      handleY: midY,
+      defHandleX: (sx + tx) / 2,
+      defHandleY: midY,
+      dragAxis: 'x' as const,
+      waypoints: [{ x: sx, y: midY }, { x: tx, y: midY }],
+    };
+  }
+  if (!isSourceH && !isTargetH && Math.abs(sx - tx) < SNAP_THRESHOLD && !bendOffset) {
+    const midX = (sx + tx) / 2;
+    const path = `M ${midX},${sy} L ${midX},${ty}`;
+    return {
+      path,
+      labelX: midX,
+      labelY: (sy + ty) / 2,
+      handleX: midX,
+      handleY: (sy + ty) / 2,
+      defHandleX: midX,
+      defHandleY: (sy + ty) / 2,
+      dragAxis: 'y' as const,
+      waypoints: [{ x: midX, y: sy }, { x: midX, y: ty }],
+    };
+  }
 
   // Compute an extension point that exits source in the correct direction
   const sDirX = sp === Position.Right ? 1 : sp === Position.Left ? -1 : 0;
@@ -361,6 +397,9 @@ export function CustomEdge({
     };
   }, [sourceX, sourceY, labelX, labelY, targetX, targetY, stepWaypoints]);
 
+  const labelPos = edgeData.labelPosition ?? 0.35;
+  const labelPoint = getPointOnEdge(labelPos);
+
   const orderPos = edgeData.orderPosition ?? 0.5;
   const badgePoint = getPointOnEdge(orderPos);
 
@@ -377,6 +416,25 @@ export function CustomEdge({
     }
     return Math.max(0.05, Math.min(0.95, bestT));
   }, [getPointOnEdge, stepWaypoints]);
+
+  // Label drag along edge
+  const onLabelMouseDown = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const onMouseMove = (moveEvent: MouseEvent) => {
+      const flowPos = screenToFlowPosition({ x: moveEvent.clientX, y: moveEvent.clientY });
+      const newT = findClosestT(flowPos.x, flowPos.y);
+      setEdges((eds) => eds.map((edge) =>
+        edge.id === id ? { ...edge, data: { ...edge.data, labelPosition: newT } } : edge
+      ));
+    };
+    const onMouseUp = () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+    };
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  }, [id, screenToFlowPosition, findClosestT, setEdges]);
 
   // Order badge drag
   const onBadgeMouseDown = useCallback((e: React.MouseEvent) => {
@@ -595,14 +653,16 @@ export function CustomEdge({
         </EdgeLabelRenderer>
       )}
 
-      {/* Label + notes indicator */}
+      {/* Label + notes indicator — draggable along edge */}
       {(label || hasNotes) && (
         <EdgeLabelRenderer>
           <div
+            onMouseDown={onLabelMouseDown}
             style={{
               position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY - (isNeuron ? 15 : 0)}px)`,
+              transform: `translate(-50%, -50%) translate(${labelPoint.x}px,${labelPoint.y}px)`,
               pointerEvents: 'all',
+              cursor: 'grab',
             }}
             className="nodrag nopan"
           >
