@@ -7,7 +7,7 @@
     "dev": "npx vite",
     "dev:server": "cd server && npm run dev",
     "dev:db": "docker compose up -d",
-    "dev:all": "concurrently \"npm run dev:db\" \"npm run dev:server\" \"npm run dev\"",
+    "dev:all": "concurrently \"npm run dev:server\" \"npm run dev\"",
     "db:migrate": "cd server && npx prisma migrate dev",
     "build": "npx vite build",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",

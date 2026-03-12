@@ -252,7 +252,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
       style: {
         width: 300,
         height: 200
-      }
+      },
+      zIndex: -1
     };
     // Groups must come before other nodes for parent-child to work
     setNodes((nds) => [newNode, ...nds]);
