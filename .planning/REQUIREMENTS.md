@@ -1,0 +1,147 @@
+# Requirements: Think on Paper — Socratic AI Graph Integration
+
+**Defined:** 2026-03-14
+**Core Value:** The AI preserves cognitive ownership — it asks, it doesn't answer. Every interaction forces the user to think, type, and decide.
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### AI Infrastructure
+
+- [ ] **AI-01**: Backend proxies all LLM calls through OpenRouter with server-side API key (user never sees keys)
+- [ ] **AI-02**: Backend serializes graph topology (nodes, edges, group membership) as structured JSON for LLM context — not raw text
+- [ ] **AI-03**: Immutable Socratic system prompt wraps all persona prompts server-side — personas cannot override the "never give answers" directive
+- [ ] **AI-04**: Backend supports model selection per advisor (different OpenRouter models per persona)
+- [ ] **AI-05**: LLM responses stream to frontend via SSE for perceived latency improvement
+
+### Personas
+
+- [ ] **PERS-01**: User can select an active advisor persona from a dropdown in the toolbar
+- [ ] **PERS-02**: System ships with 4+ default advisors (e.g., "Solution Architect", "Devil's Advocate", "McKinsey Consultant", "SaaS GTM Engineer")
+- [ ] **PERS-03**: Advisors table stores name, system_prompt, creator_id (null for defaults), is_public flag
+- [ ] **PERS-04**: Backend enforces Socratic wrapper around persona prompt before sending to LLM
+
+### Advisor Node
+
+- [ ] **ADV-01**: User can drag an Advisor avatar from the toolbar onto the canvas, creating a non-editable AdvisorNode
+- [ ] **ADV-02**: User can draw a standard edge from the AdvisorNode to an existing thought/group node to trigger AI analysis
+- [ ] **ADV-03**: System passes only the connected sub-graph (target node + its neighbors) to the LLM, not the full canvas
+- [ ] **ADV-04**: System generates 1-3 QuestionNodes that auto-attach via edges to the AdvisorNode
+- [ ] **ADV-05**: QuestionNodes have a distinct visual style (border/color) distinguishing them from user-created thoughts
+
+### Ghost Edges
+
+- [ ] **GHOST-01**: User can click a "Scan Graph" button in the toolbar to trigger full-canvas AI analysis
+- [ ] **GHOST-02**: System generates 1-3 ghost edges connecting existing nodes that lack a direct relationship
+- [ ] **GHOST-03**: Ghost edges render as pulsating, dashed, amber-colored lines distinct from regular edges
+- [ ] **GHOST-04**: Each ghost edge has a label indicating the suggested relationship (e.g., "[Contradicts?]", "[Missing Dependency?]")
+- [ ] **GHOST-05**: Hovering over ghost edge label shows tooltip with AI rationale
+- [ ] **GHOST-06**: Ghost edge has accept (✓) and reject (✗) buttons — accept converts to permanent edge, reject deletes it
+
+### Split-Path Provocation
+
+- [ ] **SPLIT-01**: User can right-click a node and select "Provoke → [Current Persona]" from context menu
+- [ ] **SPLIT-02**: System reads target node and its direct ancestors, generates a provocation question
+- [ ] **SPLIT-03**: System creates a new edge with the question as label, pointing to a newly created empty node
+- [ ] **SPLIT-04**: Empty node shows glowing placeholder text "Type your answer here..." forcing user to think and type
+
+### Billing
+
+- [ ] **BILL-01**: System tracks AI call count per user per calendar month in the database
+- [ ] **BILL-02**: Free tier users are limited to 50 AI calls/month; Pro tier users get 500 AI calls/month
+- [ ] **BILL-03**: User can upgrade to Pro via Stripe Checkout (hosted payment page)
+- [ ] **BILL-04**: User can manage subscription (cancel, update payment) via Stripe Customer Portal
+- [ ] **BILL-05**: Stripe webhooks update local subscription status in real-time
+- [ ] **BILL-06**: User can see remaining AI calls for the current month in the UI
+
+### Telemetry
+
+- [ ] **TEL-01**: System logs `ai_ghost_edge_generated` event with persona_used and distance_between_nodes
+- [ ] **TEL-02**: System logs `ai_ghost_edge_resolved` event with action_taken (accepted/rejected)
+- [ ] **TEL-03**: System logs `ai_advisor_node_dropped` event with persona_used
+- [ ] **TEL-04**: System logs `ai_provocation_answered` event with time_to_answer_seconds
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Personas Marketplace
+
+- **MKTP-01**: User can create custom advisor personas with custom system prompts
+- **MKTP-02**: User can publish custom personas to community marketplace
+- **MKTP-03**: User can browse and install community-created personas
+
+### Advanced AI
+
+- **AAI-01**: AI can suggest node merges when two nodes express similar ideas
+- **AAI-02**: AI can generate summary nodes that synthesize a cluster of thoughts
+- **AAI-03**: Interaction history (accepted/rejected suggestions) improves future AI suggestions
+
+### Collaboration
+
+- **COLLAB-01**: Real-time multi-user canvas editing
+- **COLLAB-02**: Shared advisor sessions across collaborators
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Chat sidebar / linear conversation UI | Breaks spatial thinking model — core guardrail |
+| AI content generation (writing answers) | Destroys core value proposition of forced user thinking |
+| OAuth / social login | Email/password sufficient for v1 |
+| Mobile app | Web-first strategy |
+| Custom persona creation (user-facing) | v2 marketplace feature; DB schema prepared with creator_id/is_public |
+| WebSocket real-time collaboration | Single-user canvas for v1 |
+| Direct LLM provider APIs (bypassing OpenRouter) | OpenRouter provides multi-model flexibility with single integration |
+| BYOK (Bring Your Own Key) | Backend proxy model enables metering and billing |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AI-01 | — | Pending |
+| AI-02 | — | Pending |
+| AI-03 | — | Pending |
+| AI-04 | — | Pending |
+| AI-05 | — | Pending |
+| PERS-01 | — | Pending |
+| PERS-02 | — | Pending |
+| PERS-03 | — | Pending |
+| PERS-04 | — | Pending |
+| ADV-01 | — | Pending |
+| ADV-02 | — | Pending |
+| ADV-03 | — | Pending |
+| ADV-04 | — | Pending |
+| ADV-05 | — | Pending |
+| GHOST-01 | — | Pending |
+| GHOST-02 | — | Pending |
+| GHOST-03 | — | Pending |
+| GHOST-04 | — | Pending |
+| GHOST-05 | — | Pending |
+| GHOST-06 | — | Pending |
+| SPLIT-01 | — | Pending |
+| SPLIT-02 | — | Pending |
+| SPLIT-03 | — | Pending |
+| SPLIT-04 | — | Pending |
+| BILL-01 | — | Pending |
+| BILL-02 | — | Pending |
+| BILL-03 | — | Pending |
+| BILL-04 | — | Pending |
+| BILL-05 | — | Pending |
+| BILL-06 | — | Pending |
+| TEL-01 | — | Pending |
+| TEL-02 | — | Pending |
+| TEL-03 | — | Pending |
+| TEL-04 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 34 total
+- Mapped to phases: 0
+- Unmapped: 34 ⚠️
+
+---
+*Requirements defined: 2026-03-14*
+*Last updated: 2026-03-14 after initial definition*
