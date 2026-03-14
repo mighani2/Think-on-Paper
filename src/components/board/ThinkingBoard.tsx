@@ -29,6 +29,9 @@ import { AdvisorNode } from './AdvisorNode';
 import { QuestionNode } from './QuestionNode';
 import { BoardToolbar } from './BoardToolbar';
 import { CustomEdge, CustomEdgeData } from './CustomEdge';
+import { GhostEdge } from './GhostEdge';
+import { ContextMenu } from './ContextMenu';
+import { ScanOverlay } from './ScanOverlay';
 import { EdgePanel } from './EdgePanel';
 import {
   AlignmentGuides,
@@ -39,9 +42,12 @@ import { BoardThemeContext, BoardTheme } from '../../hooks/useBoardTheme';
 import { serializeNodes, serializeEdges } from '../../lib/canvasSerializer';
 import { useToast } from './Toast';
 import { useAdvisorAI } from '../../hooks/useAdvisorAI';
+import { useGhostScan } from '../../hooks/useGhostScan';
+import { useProvocation } from '../../hooks/useProvocation';
 import { fetchAdvisors } from '../../lib/api';
 import { Advisor } from '../../types/advisor';
 import { getAdvisorEmoji } from '../../lib/advisorEmojis';
+import { Zap } from 'lucide-react';
 
 export interface ThinkingBoardProps {
   initialData?: {
@@ -80,7 +86,8 @@ const nodeTypes: NodeTypes = {
   question: QuestionNode,
 };
 const edgeTypes: EdgeTypes = {
-  custom: CustomEdge
+  custom: CustomEdge,
+  ghost: GhostEdge,
 };
 const EDGE_COLOR = '#1e293b';
 // Helper to generate marker config based on direction
@@ -210,6 +217,28 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     showToast,
   });
 
+  // Ghost scan hook
+  const { isScanning, triggerScan } = useGhostScan({
+    setEdges,
+    getNodes,
+    getEdges,
+    advisorId: selectedAdvisor?.id || '',
+    showToast,
+  });
+
+  // Provocation hook
+  const { triggerProvoke, getProvocationCount } = useProvocation({
+    setNodes,
+    setEdges,
+    getNodes,
+    getEdges,
+    advisorId: selectedAdvisor?.id || '',
+    showToast,
+  });
+
+  // Context menu state
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
+
   // Fetch advisors on mount
   useEffect(() => {
     fetchAdvisors().then(setAdvisors).catch(console.error);
@@ -256,9 +285,10 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     return () => window.removeEventListener('advisor-reask', handler);
   }, [handleReask]);
 
-  // Pane click for advisor placement
+  // Pane click for advisor placement + dismiss context menu
   const handlePaneClick = useCallback(
     (event: React.MouseEvent) => {
+      setContextMenu(null);
       if (!placementMode) return;
       const position = screenToFlowPosition({
         x: event.clientX,
@@ -652,7 +682,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     }
     onCanvasChange?.({
       nodes: serializeNodes(nodes),
-      edges: serializeEdges(edges),
+      edges: serializeEdges(edges.filter((e) => e.type !== 'ghost')),
       theme: boardTheme,
       viewport,
       edgeCounter: edgeCounterRef.current,
@@ -702,7 +732,9 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           selectedAdvisor={selectedAdvisor}
           placementMode={!!placementMode}
           onAdvisorSelect={handleAdvisorSelect}
-          onAdvisorCancel={handleAdvisorCancel} />
+          onAdvisorCancel={handleAdvisorCancel}
+          onScan={triggerScan}
+          isScanning={isScanning} />
 
 
         <ReactFlow
@@ -716,6 +748,10 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           onConnectEnd={onConnectEnd}
           onDoubleClick={handleDoubleClick}
           onPaneClick={handlePaneClick}
+          onNodeContextMenu={(event, node) => {
+            event.preventDefault();
+            setContextMenu({ x: event.clientX, y: event.clientY, nodeId: node.id });
+          }}
           onSelectionChange={onSelectionChange}
           onNodeDrag={onNodeDrag}
           onNodeDragStop={onNodeDragStop}
@@ -764,6 +800,29 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
 
         }
         {toastElement}
+
+        {/* Scan overlay */}
+        <ScanOverlay isVisible={isScanning} />
+
+        {/* Context menu for provocation */}
+        {contextMenu && (
+          <ContextMenu
+            x={contextMenu.x}
+            y={contextMenu.y}
+            items={[
+              {
+                label: `Provoke → ${selectedAdvisor?.name || 'Select advisor'}`,
+                icon: Zap,
+                onClick: () => {
+                  triggerProvoke(contextMenu.nodeId);
+                  setContextMenu(null);
+                },
+                disabled: !selectedAdvisor || getProvocationCount(contextMenu.nodeId) >= 3,
+              },
+            ]}
+            onClose={() => setContextMenu(null)}
+          />
+        )}
       </div>
     </BoardThemeContext.Provider>);
 

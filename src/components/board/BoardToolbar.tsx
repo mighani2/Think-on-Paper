@@ -6,7 +6,8 @@ import {
   Trash2Icon,
   SquareIcon,
   BrainIcon,
-  BoxIcon } from
+  BoxIcon,
+  Sparkles } from
 'lucide-react';
 import { BoardTheme } from '../../hooks/useBoardTheme';
 import { AdvisorDropdown } from './AdvisorDropdown';
@@ -27,6 +28,8 @@ interface BoardToolbarProps {
   placementMode: boolean;
   onAdvisorSelect: (advisor: Advisor) => void;
   onAdvisorCancel: () => void;
+  onScan: () => void;
+  isScanning: boolean;
 }
 export function BoardToolbar({
   onAddNode,
@@ -43,6 +46,8 @@ export function BoardToolbar({
   placementMode,
   onAdvisorSelect,
   onAdvisorCancel,
+  onScan,
+  isScanning,
 }: BoardToolbarProps) {
   const handleClear = () => {
     if (
@@ -116,6 +121,14 @@ export function BoardToolbar({
         onSelect={onAdvisorSelect}
         onCancel={onAdvisorCancel}
       />
+
+      <button
+        onClick={onScan}
+        disabled={isScanning}
+        title="Scan Graph for connections"
+        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isScanning ? 'opacity-50 pointer-events-none' : ''} bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground`}>
+        <Sparkles className={`w-4 h-4 ${isScanning ? 'animate-pulse' : ''}`} />
+      </button>
 
       <div className="w-px h-6 bg-border mx-1" />
 

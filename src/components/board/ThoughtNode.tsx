@@ -8,6 +8,10 @@ export interface ThoughtNodeData {
   label: string;
   color?: string;
   notes?: string;
+  isProvocation?: boolean;
+  isLoading?: boolean;
+  placeholder?: string;
+  provocationQuestion?: string;
   [key: string]: unknown;
 }
 const NEURON_COLORS = [
@@ -101,6 +105,8 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
   const nodeColor = nodeData.color || defaultColor;
   const notes = nodeData.notes || '';
   const hasNotes = !!(notes && notes.trim());
+  const isProvocation = nodeData.isProvocation === true && !nodeData.label;
+  const isProvocationLoading = nodeData.isLoading === true;
   useEffect(() => {
     setEditText(nodeData.label);
   }, [nodeData.label]);
@@ -285,6 +291,8 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
           ${isNeuron ? 'neuron-blob shadow-md hover:shadow-lg' : 'rounded-xl shadow-md hover:shadow-lg'}
           ${selected ? isNeuron ? 'border border-primary/50 ring-2 ring-primary/30' : 'ring-2 ring-primary border border-primary' : isNeuron ? 'border border-border/50' : 'border border-border'}
           ${isEditing ? isNeuron ? 'ring-2 ring-ring/50' : 'ring-2 ring-ring' : ''}
+          ${isProvocation ? 'provocation-glow' : ''}
+          ${isProvocationLoading ? 'animate-pulse' : ''}
         `}
         style={{
           backgroundColor: nodeColor,
@@ -321,6 +329,13 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
 
         {/* Content */}
         <div className={isNeuron ? 'px-6 py-5' : 'p-4'}>
+          {/* Provocation question above the editable area */}
+          {nodeData.provocationQuestion && (
+            <div className="text-xs text-amber-600 dark:text-amber-400 mb-2 italic">
+              {nodeData.provocationQuestion}
+            </div>
+          )}
+
           {isEditing ?
           <textarea
             ref={textareaRef}
@@ -329,13 +344,13 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
             onBlur={handleSave}
             onKeyDown={handleKeyDown}
             className={`w-full min-h-[60px] bg-transparent border-none resize-none focus:ring-0 focus:outline-none text-sm text-foreground nodrag ${isNeuron ? 'text-center' : ''}`}
-            placeholder="Type a thought..." /> :
+            placeholder={nodeData.placeholder || 'Type a thought...'} /> :
 
 
           <div
-            className={`text-sm text-foreground whitespace-pre-wrap break-words ${isNeuron ? 'text-center font-medium' : ''}`}>
+            className={`text-sm whitespace-pre-wrap break-words ${isNeuron ? 'text-center font-medium' : ''} ${isProvocation ? 'text-muted-foreground' : 'text-foreground'}`}>
 
-              {nodeData.label}
+              {nodeData.label || nodeData.placeholder || ''}
             </div>
           }
         </div>
