@@ -34,17 +34,17 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **GHOST-01**: User can click a "Scan Graph" button in the toolbar to trigger full-canvas AI analysis
 - [ ] **GHOST-02**: System generates 1-3 ghost edges connecting existing nodes that lack a direct relationship
-- [ ] **GHOST-03**: Ghost edges render as pulsating, dashed, amber-colored lines distinct from regular edges
-- [ ] **GHOST-04**: Each ghost edge has a label indicating the suggested relationship (e.g., "[Contradicts?]", "[Missing Dependency?]")
-- [ ] **GHOST-05**: Hovering over ghost edge label shows tooltip with AI rationale
-- [ ] **GHOST-06**: Ghost edge has accept (✓) and reject (✗) buttons — accept converts to permanent edge, reject deletes it
+- [x] **GHOST-03**: Ghost edges render as pulsating, dashed, amber-colored lines distinct from regular edges
+- [x] **GHOST-04**: Each ghost edge has a label indicating the suggested relationship (e.g., "[Contradicts?]", "[Missing Dependency?]")
+- [x] **GHOST-05**: Hovering over ghost edge label shows tooltip with AI rationale
+- [x] **GHOST-06**: Ghost edge has accept (✓) and reject (✗) buttons — accept converts to permanent edge, reject deletes it
 
 ### Split-Path Provocation
 
-- [ ] **SPLIT-01**: User can right-click a node and select "Provoke → [Current Persona]" from context menu
+- [x] **SPLIT-01**: User can right-click a node and select "Provoke → [Current Persona]" from context menu
 - [ ] **SPLIT-02**: System reads target node and its direct ancestors, generates a provocation question
 - [ ] **SPLIT-03**: System creates a new edge with the question as label, pointing to a newly created empty node
-- [ ] **SPLIT-04**: Empty node shows glowing placeholder text "Type your answer here..." forcing user to think and type
+- [x] **SPLIT-04**: Empty node shows glowing placeholder text "Type your answer here..." forcing user to think and type
 
 ### Billing
 
@@ -118,14 +118,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ADV-05 | Phase 2 | Complete |
 | GHOST-01 | Phase 3 | Pending |
 | GHOST-02 | Phase 3 | Pending |
-| GHOST-03 | Phase 3 | Pending |
-| GHOST-04 | Phase 3 | Pending |
-| GHOST-05 | Phase 3 | Pending |
-| GHOST-06 | Phase 3 | Pending |
-| SPLIT-01 | Phase 3 | Pending |
+| GHOST-03 | Phase 3 | Complete |
+| GHOST-04 | Phase 3 | Complete |
+| GHOST-05 | Phase 3 | Complete |
+| GHOST-06 | Phase 3 | Complete |
+| SPLIT-01 | Phase 3 | Complete |
 | SPLIT-02 | Phase 3 | Pending |
 | SPLIT-03 | Phase 3 | Pending |
-| SPLIT-04 | Phase 3 | Pending |
+| SPLIT-04 | Phase 3 | Complete |
 | BILL-01 | Phase 4 | Pending |
 | BILL-02 | Phase 4 | Pending |
 | BILL-03 | Phase 4 | Pending |
