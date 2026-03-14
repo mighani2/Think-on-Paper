@@ -124,6 +124,14 @@ export async function fetchAdvisors(): Promise<Advisor[]> {
   return data.advisors;
 }
 
+// Scan suggestion type
+export interface ScanSuggestion {
+  source: string;
+  target: string;
+  label: string;
+  rationale: string;
+}
+
 /**
  * Stream an AI ask request via SSE. Returns an AbortController for cancellation.
  * Uses fetch (not the request helper) since we need streaming access.
@@ -141,6 +149,120 @@ export function streamAsk(
   (async () => {
     try {
       const res = await fetch(`${API_BASE}/ai/ask`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ graph, advisorId }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        onError(body.error || `Request failed: ${res.status}`);
+        return;
+      }
+
+      const reader = res.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const data = line.slice(6).trim();
+          if (data === '[DONE]') {
+            onDone();
+            return;
+          }
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.error) {
+              onError(parsed.error.message || 'Unknown error');
+              return;
+            }
+            const content = parsed.choices?.[0]?.delta?.content;
+            if (content) onChunk(content);
+          } catch {
+            /* skip malformed SSE lines */
+          }
+        }
+      }
+      onDone();
+    } catch (err: unknown) {
+      if ((err as Error).name === 'AbortError') return;
+      onError((err as Error).message || 'Network error');
+    }
+  })();
+
+  return controller;
+}
+
+/**
+ * Request ghost edge scan suggestions. Non-streaming — collects full JSON response.
+ * Returns AbortController for cancellation.
+ */
+export function streamScan(
+  graph: { nodes: unknown[]; edges: unknown[] },
+  advisorId: string,
+  onSuccess: (suggestions: ScanSuggestion[]) => void,
+  onError: (error: string) => void
+): AbortController {
+  const controller = new AbortController();
+  const token = getToken();
+
+  (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/ai/scan`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ graph, advisorId }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        onError(body.error || `Request failed: ${res.status}`);
+        return;
+      }
+
+      const data = await res.json();
+      onSuccess(data.suggestions || []);
+    } catch (err: unknown) {
+      if ((err as Error).name === 'AbortError') return;
+      onError((err as Error).message || 'Network error');
+    }
+  })();
+
+  return controller;
+}
+
+/**
+ * Stream a provocation question via SSE. Identical pattern to streamAsk.
+ * Returns AbortController for cancellation.
+ */
+export function streamProvoke(
+  graph: { nodes: unknown[]; edges: unknown[] },
+  advisorId: string,
+  onChunk: (text: string) => void,
+  onDone: () => void,
+  onError: (error: string) => void
+): AbortController {
+  const controller = new AbortController();
+  const token = getToken();
+
+  (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/ai/provoke`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
