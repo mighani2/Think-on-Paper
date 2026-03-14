@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: completed
-stopped_at: Phase 2 context gathered
-last_updated: "2026-03-14T20:07:58.252Z"
-last_activity: 2026-03-14 -- Completed plan 01-03 (OpenRouter integration + AI endpoint)
+status: in-progress
+stopped_at: Completed 02-01 (static advisor components)
+last_updated: "2026-03-14T20:39:11Z"
+last_activity: 2026-03-14 -- Completed plan 02-01 (static advisor components)
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 5
+  completed_plans: 4
   percent: 100
 ---
 
@@ -21,32 +21,33 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-14)
 
 **Core value:** The AI preserves cognitive ownership -- it asks, it doesn't answer. Every interaction forces the user to think, type, and decide.
-**Current focus:** Phase 1: Backend AI Foundation
+**Current focus:** Phase 2: Personas and Advisor Node
 
 ## Current Position
 
-Phase: 1 of 5 (Backend AI Foundation) -- COMPLETE
-Plan: 3 of 3 in current phase
-Status: Phase Complete
-Last activity: 2026-03-14 -- Completed plan 01-03 (OpenRouter integration + AI endpoint)
+Phase: 2 of 5 (Personas and Advisor Node)
+Plan: 1 of 2 in current phase
+Status: Plan 01 complete
+Last activity: 2026-03-14 -- Completed plan 02-01 (static advisor components)
 
-Progress: [██████████] 100%
+Progress: [████████░░] 80%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
+- Total plans completed: 4
 - Average duration: 2 min
-- Total execution time: 0.10 hours
+- Total execution time: 0.13 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-backend-ai-foundation | 3 | 6 min | 2 min |
+| 02-personas-and-advisor-node | 1 | 2 min | 2 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (2 min), 01-02 (2 min), 01-03 (2 min)
+- Last 5 plans: 01-01 (2 min), 01-02 (2 min), 01-03 (2 min), 02-01 (2 min)
 - Trend: stable
 
 *Updated after each plan completion*
@@ -67,6 +68,9 @@ Recent decisions affecting current work:
 - [01-03]: Model cascade: request param > advisor.model > DEFAULT_MODEL (google/gemini-2.5-flash)
 - [01-03]: Client disconnect aborts upstream OpenRouter request via AbortController
 - [01-03]: Mid-stream errors delivered as SSE data events (headers already flushed)
+- [02-01]: Used CustomEvent dispatch for re-ask button (decoupled from ThinkingBoard wiring)
+- [02-01]: Separate source/target handles with s-/t- prefixed IDs for flexible edge connectivity
+- [02-01]: Shimmer skeleton uses CSS custom property gradient for automatic theme adaptation
 
 ### Pending Todos
 
@@ -79,6 +83,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T20:07:58.250Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-personas-and-advisor-node/02-CONTEXT.md
+Last session: 2026-03-14T20:39:11Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: .planning/phases/02-personas-and-advisor-node/02-01-SUMMARY.md

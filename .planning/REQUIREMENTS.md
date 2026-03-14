@@ -17,8 +17,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Personas
 
-- [ ] **PERS-01**: User can select an active advisor persona from a dropdown in the toolbar
-- [ ] **PERS-02**: System ships with 4+ default advisors (e.g., "Solution Architect", "Devil's Advocate", "McKinsey Consultant", "SaaS GTM Engineer")
+- [x] **PERS-01**: User can select an active advisor persona from a dropdown in the toolbar
+- [x] **PERS-02**: System ships with 4+ default advisors (e.g., "Solution Architect", "Devil's Advocate", "McKinsey Consultant", "SaaS GTM Engineer")
 - [x] **PERS-03**: Advisors table stores name, system_prompt, creator_id (null for defaults), is_public flag
 - [x] **PERS-04**: Backend enforces Socratic wrapper around persona prompt before sending to LLM
 
@@ -28,7 +28,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **ADV-02**: User can draw a standard edge from the AdvisorNode to an existing thought/group node to trigger AI analysis
 - [ ] **ADV-03**: System passes only the connected sub-graph (target node + its neighbors) to the LLM, not the full canvas
 - [ ] **ADV-04**: System generates 1-3 QuestionNodes that auto-attach via edges to the AdvisorNode
-- [ ] **ADV-05**: QuestionNodes have a distinct visual style (border/color) distinguishing them from user-created thoughts
+- [x] **ADV-05**: QuestionNodes have a distinct visual style (border/color) distinguishing them from user-created thoughts
 
 ### Ghost Edges
 
@@ -107,15 +107,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AI-03 | Phase 1 | Complete |
 | AI-04 | Phase 1 | Complete |
 | AI-05 | Phase 1 | Complete |
-| PERS-01 | Phase 2 | Pending |
-| PERS-02 | Phase 2 | Pending |
+| PERS-01 | Phase 2 | Complete |
+| PERS-02 | Phase 2 | Complete |
 | PERS-03 | Phase 1 | Complete |
 | PERS-04 | Phase 1 | Complete |
 | ADV-01 | Phase 2 | Pending |
 | ADV-02 | Phase 2 | Pending |
 | ADV-03 | Phase 2 | Pending |
 | ADV-04 | Phase 2 | Pending |
-| ADV-05 | Phase 2 | Pending |
+| ADV-05 | Phase 2 | Complete |
 | GHOST-01 | Phase 3 | Pending |
 | GHOST-02 | Phase 3 | Pending |
 | GHOST-03 | Phase 3 | Pending |
