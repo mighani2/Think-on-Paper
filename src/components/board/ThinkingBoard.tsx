@@ -25,6 +25,8 @@ import {
 import '@xyflow/react/dist/style.css';
 import { ThoughtNode } from './ThoughtNode';
 import { GroupNode } from './GroupNode';
+import { AdvisorNode } from './AdvisorNode';
+import { QuestionNode } from './QuestionNode';
 import { BoardToolbar } from './BoardToolbar';
 import { CustomEdge, CustomEdgeData } from './CustomEdge';
 import { EdgePanel } from './EdgePanel';
@@ -35,6 +37,11 @@ import {
 './AlignmentGuides';
 import { BoardThemeContext, BoardTheme } from '../../hooks/useBoardTheme';
 import { serializeNodes, serializeEdges } from '../../lib/canvasSerializer';
+import { useToast } from './Toast';
+import { useAdvisorAI } from '../../hooks/useAdvisorAI';
+import { fetchAdvisors } from '../../lib/api';
+import { Advisor } from '../../types/advisor';
+import { getAdvisorEmoji } from '../../lib/advisorEmojis';
 
 export interface ThinkingBoardProps {
   initialData?: {
@@ -68,7 +75,9 @@ export interface ThinkingBoardHandle {
 
 const nodeTypes: NodeTypes = {
   thought: ThoughtNode,
-  group: GroupNode
+  group: GroupNode,
+  advisor: AdvisorNode,
+  question: QuestionNode,
 };
 const edgeTypes: EdgeTypes = {
   custom: CustomEdge
@@ -173,10 +182,104 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     fitView,
     screenToFlowPosition,
     deleteElements,
-    getIntersectingNodes
+    getIntersectingNodes,
+    getNodes,
+    getEdges,
   } = useReactFlow();
   const viewport = useViewport();
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
+
+  // Advisor placement mode
+  const [placementMode, setPlacementMode] = useState<{
+    advisorId: string;
+    name: string;
+    emoji: string;
+  } | null>(null);
+  const [advisors, setAdvisors] = useState<Advisor[]>([]);
+  const [selectedAdvisor, setSelectedAdvisor] = useState<Advisor | null>(null);
+
+  // Toast notifications
+  const { showToast, toastElement } = useToast();
+
+  // AI interaction hook
+  const { triggerAdvisorAI, handleReask } = useAdvisorAI({
+    setNodes,
+    setEdges,
+    getNodes,
+    getEdges,
+    showToast,
+  });
+
+  // Fetch advisors on mount
+  useEffect(() => {
+    fetchAdvisors().then(setAdvisors).catch(console.error);
+  }, []);
+
+  // Handle advisor selection from dropdown
+  const handleAdvisorSelect = useCallback(
+    (advisor: Advisor) => {
+      setSelectedAdvisor(advisor);
+      setPlacementMode({
+        advisorId: advisor.id,
+        name: advisor.name,
+        emoji: getAdvisorEmoji(advisor.name),
+      });
+    },
+    []
+  );
+
+  const handleAdvisorCancel = useCallback(() => {
+    setPlacementMode(null);
+    setSelectedAdvisor(null);
+  }, []);
+
+  // Escape key to cancel placement mode
+  useEffect(() => {
+    if (!placementMode) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPlacementMode(null);
+        setSelectedAdvisor(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [placementMode]);
+
+  // Re-ask event listener
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const customEvent = e as CustomEvent<{ nodeId: string }>;
+      handleReask(customEvent.detail.nodeId);
+    };
+    window.addEventListener('advisor-reask', handler);
+    return () => window.removeEventListener('advisor-reask', handler);
+  }, [handleReask]);
+
+  // Pane click for advisor placement
+  const handlePaneClick = useCallback(
+    (event: React.MouseEvent) => {
+      if (!placementMode) return;
+      const position = screenToFlowPosition({
+        x: event.clientX,
+        y: event.clientY,
+      });
+      const newNode: Node = {
+        id: crypto.randomUUID(),
+        type: 'advisor',
+        position,
+        data: {
+          advisorId: placementMode.advisorId,
+          name: placementMode.name,
+          emoji: placementMode.emoji,
+        },
+      };
+      setNodes((nds) => [...nds, newNode]);
+      setPlacementMode(null);
+      setSelectedAdvisor(null);
+    },
+    [placementMode, screenToFlowPosition, setNodes]
+  );
   const [guides, setGuides] = useState<GuideLine[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const edgeCounterRef = useRef(initialData?.edgeCounter || 1);
@@ -203,8 +306,18 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
         eds
       )
       );
+
+      // Check if this is an advisor -> thought/group connection to trigger AI
+      const currentNodes = getNodes();
+      const sourceNode = currentNodes.find((n) => n.id === connection.source);
+      if (sourceNode?.type === 'advisor') {
+        const targetNode = currentNodes.find((n) => n.id === connection.target);
+        if (targetNode && (targetNode.type === 'thought' || targetNode.type === 'group')) {
+          triggerAdvisorAI(sourceNode, targetNode);
+        }
+      }
     },
-    [setEdges]
+    [setEdges, getNodes, triggerAdvisorAI]
   );
   // Reconnect: drag an existing edge endpoint to a new node
   const onReconnect: OnReconnect = useCallback(
@@ -261,6 +374,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
   }, [setNodes, screenToFlowPosition]);
   const handleDoubleClick = useCallback(
     (event: React.MouseEvent) => {
+      // Prevent creating thought node during placement mode (Pitfall 6)
+      if (placementMode) return;
       const position = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY
@@ -276,7 +391,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
       };
       setNodes((nds) => [...nds, newNode]);
     },
-    [setNodes, screenToFlowPosition]
+    [setNodes, screenToFlowPosition, placementMode]
   );
   const handleClearAll = useCallback(() => {
     setNodes([]);
@@ -582,7 +697,12 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           onClearAll={handleClearAll}
           zoom={viewport.zoom}
           theme={boardTheme}
-          onToggleTheme={toggleTheme} />
+          onToggleTheme={toggleTheme}
+          advisors={advisors}
+          selectedAdvisor={selectedAdvisor}
+          placementMode={!!placementMode}
+          onAdvisorSelect={handleAdvisorSelect}
+          onAdvisorCancel={handleAdvisorCancel} />
 
 
         <ReactFlow
@@ -595,6 +715,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           onConnectStart={onConnectStart}
           onConnectEnd={onConnectEnd}
           onDoubleClick={handleDoubleClick}
+          onPaneClick={handlePaneClick}
           onSelectionChange={onSelectionChange}
           onNodeDrag={onNodeDrag}
           onNodeDragStop={onNodeDragStop}
@@ -614,7 +735,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           multiSelectionKeyCode="Shift"
           zoomOnDoubleClick={false}
           snapToGrid={false}
-          className="thinking-board"
+          className={`thinking-board ${placementMode ? 'cursor-crosshair' : ''}`}
           proOptions={{
             hideAttribution: true
           }}>
@@ -642,6 +763,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           allLabels={[...new Set(edges.map(e => (e.data as CustomEdgeData)?.label).filter((l): l is string => !!l))]} />
 
         }
+        {toastElement}
       </div>
     </BoardThemeContext.Provider>);
 

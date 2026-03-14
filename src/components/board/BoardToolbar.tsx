@@ -9,6 +9,9 @@ import {
   BoxIcon } from
 'lucide-react';
 import { BoardTheme } from '../../hooks/useBoardTheme';
+import { AdvisorDropdown } from './AdvisorDropdown';
+import { Advisor } from '../../types/advisor';
+
 interface BoardToolbarProps {
   onAddNode: () => void;
   onAddGroup: () => void;
@@ -19,6 +22,11 @@ interface BoardToolbarProps {
   zoom: number;
   theme: BoardTheme;
   onToggleTheme: () => void;
+  advisors: Advisor[];
+  selectedAdvisor: Advisor | null;
+  placementMode: boolean;
+  onAdvisorSelect: (advisor: Advisor) => void;
+  onAdvisorCancel: () => void;
 }
 export function BoardToolbar({
   onAddNode,
@@ -29,7 +37,12 @@ export function BoardToolbar({
   onClearAll,
   zoom,
   theme,
-  onToggleTheme
+  onToggleTheme,
+  advisors,
+  selectedAdvisor,
+  placementMode,
+  onAdvisorSelect,
+  onAdvisorCancel,
 }: BoardToolbarProps) {
   const handleClear = () => {
     if (
@@ -93,6 +106,16 @@ export function BoardToolbar({
         <BoxIcon className="w-4 h-4" />
         }
       </button>
+
+      <div className="w-px h-6 bg-border mx-1" />
+
+      <AdvisorDropdown
+        advisors={advisors}
+        selectedAdvisor={selectedAdvisor}
+        placementMode={placementMode}
+        onSelect={onAdvisorSelect}
+        onCancel={onAdvisorCancel}
+      />
 
       <div className="w-px h-6 bg-border mx-1" />
 
