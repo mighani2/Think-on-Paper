@@ -29,6 +29,12 @@
     --radius: 0.5rem;
     --advisor-accent: 139 92 246;
     --question-accent: 20 184 166;
+    --ghost-amber: #f59e0b;
+    --ghost-amber-light: #fef3c7;
+    --ghost-amber-border: #fbbf24;
+    --context-menu-bg: #ffffff;
+    --context-menu-border: #e5e7eb;
+    --edge-color: #6366a0;
   }
   :root[class~="dark"] {
     --background: hsl(224 71% 4%);
@@ -53,6 +59,12 @@
     --radius: 0.5rem;
     --advisor-accent: 167 139 250;
     --question-accent: 45 212 191;
+    --ghost-amber: #f59e0b;
+    --ghost-amber-light: rgba(245, 158, 11, 0.15);
+    --ghost-amber-border: #d97706;
+    --context-menu-bg: #1f2937;
+    --context-menu-border: #374151;
+    --edge-color: #6366a0;
   }
 }
 @layer base {
@@ -175,4 +187,43 @@
 
 .question-node-enter {
   animation: fadeSlideIn 300ms ease-out;
+}
+
+/* ── Ghost Edge animations ── */
+
+@keyframes ghost-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes ghost-accept {
+  0% { stroke: #f59e0b; stroke-dasharray: 8 4; }
+  100% { stroke: var(--edge-color); stroke-dasharray: none; }
+}
+
+@keyframes ghost-reject {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.ghost-accepting {
+  animation: ghost-accept 0.5s ease-out forwards !important;
+  stroke-dasharray: none !important;
+}
+
+.ghost-rejecting {
+  animation: ghost-reject 0.4s ease-out forwards !important;
+}
+
+/* ── Provocation node glow ── */
+
+.provocation-glow {
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.5), 0 0 4px rgba(245, 158, 11, 0.3);
+  border-color: #f59e0b !important;
+  animation: provocation-pulse 2s ease-in-out infinite;
+}
+
+@keyframes provocation-pulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(245, 158, 11, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.6); }
 }
