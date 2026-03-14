@@ -47,12 +47,11 @@ Plans:
   3. User can draw an edge from the AdvisorNode to an existing thought node, triggering an AI call that passes only the connected sub-graph (not the full canvas) to the LLM
   4. After the AI responds, 1-3 QuestionNodes auto-appear attached to the AdvisorNode with a visually distinct style (different border/color from user-created thoughts)
   5. The entire advisor-to-question flow works end-to-end: select persona, drag advisor, connect, wait for streaming response, see question nodes appear on canvas
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
-- [ ] 02-03: TBD
+- [ ] 02-01-PLAN.md — Type definitions, AdvisorNode, QuestionNode, AdvisorDropdown, Toast components
+- [ ] 02-02-PLAN.md — Sub-graph extraction, SSE client, ThinkingBoard wiring, placement mode, AI trigger
 
 ### Phase 3: Ghost Edges and Split-Path Provocation
 **Goal**: Users can scan the full canvas for missing semantic connections and right-click any stuck node for a provocative question — completing the full suite of Socratic AI interactions
@@ -109,7 +108,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Backend AI Foundation | 3/3 | Complete   | 2026-03-14 |
-| 2. Personas and Advisor Node | 0/3 | Not started | - |
+| 2. Personas and Advisor Node | 0/2 | Not started | - |
 | 3. Ghost Edges and Split-Path Provocation | 0/3 | Not started | - |
 | 4. Subscription Billing | 0/2 | Not started | - |
 | 5. Telemetry and Polish | 0/1 | Not started | - |
