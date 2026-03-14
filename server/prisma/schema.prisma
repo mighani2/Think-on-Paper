@@ -15,6 +15,7 @@ model User {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   sessions  Session[]
+  advisors  Advisor[]
 }
 
 model Session {
@@ -32,4 +33,19 @@ model Session {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model Advisor {
+  id           String   @id @default(cuid())
+  name         String
+  systemPrompt String   @map("system_prompt")
+  creatorId    String?  @map("creator_id")
+  isPublic     Boolean  @default(true) @map("is_public")
+  model        String?  @map("default_model")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  creator      User?    @relation(fields: [creatorId], references: [id], onDelete: SetNull)
+
+  @@unique([name, creatorId])
+  @@map("advisors")
 }
