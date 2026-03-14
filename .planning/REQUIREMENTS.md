@@ -9,11 +9,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### AI Infrastructure
 
-- [ ] **AI-01**: Backend proxies all LLM calls through OpenRouter with server-side API key (user never sees keys)
+- [x] **AI-01**: Backend proxies all LLM calls through OpenRouter with server-side API key (user never sees keys)
 - [x] **AI-02**: Backend serializes graph topology (nodes, edges, group membership) as structured JSON for LLM context — not raw text
 - [x] **AI-03**: Immutable Socratic system prompt wraps all persona prompts server-side — personas cannot override the "never give answers" directive
-- [ ] **AI-04**: Backend supports model selection per advisor (different OpenRouter models per persona)
-- [ ] **AI-05**: LLM responses stream to frontend via SSE for perceived latency improvement
+- [x] **AI-04**: Backend supports model selection per advisor (different OpenRouter models per persona)
+- [x] **AI-05**: LLM responses stream to frontend via SSE for perceived latency improvement
 
 ### Personas
 
@@ -102,11 +102,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AI-01 | Phase 1 | Pending |
+| AI-01 | Phase 1 | Complete |
 | AI-02 | Phase 1 | Complete |
 | AI-03 | Phase 1 | Complete |
-| AI-04 | Phase 1 | Pending |
-| AI-05 | Phase 1 | Pending |
+| AI-04 | Phase 1 | Complete |
+| AI-05 | Phase 1 | Complete |
 | PERS-01 | Phase 2 | Pending |
 | PERS-02 | Phase 2 | Pending |
 | PERS-03 | Phase 1 | Complete |
