@@ -33,7 +33,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 3 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Vitest setup, Advisor Prisma model, migration, seed data
+- [x] 01-01-PLAN.md — Vitest setup, Advisor Prisma model, migration, seed data
 - [ ] 01-02-PLAN.md — Graph serializer and Socratic prompt builder with tests
 - [ ] 01-03-PLAN.md — OpenRouter client, SSE streaming AI endpoint, route wiring
 
@@ -108,7 +108,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Backend AI Foundation | 0/3 | Not started | - |
+| 1. Backend AI Foundation | 1/3 | In progress | - |
 | 2. Personas and Advisor Node | 0/3 | Not started | - |
 | 3. Ghost Edges and Split-Path Provocation | 0/3 | Not started | - |
 | 4. Subscription Billing | 0/2 | Not started | - |

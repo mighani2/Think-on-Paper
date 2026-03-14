@@ -19,7 +19,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **PERS-01**: User can select an active advisor persona from a dropdown in the toolbar
 - [ ] **PERS-02**: System ships with 4+ default advisors (e.g., "Solution Architect", "Devil's Advocate", "McKinsey Consultant", "SaaS GTM Engineer")
-- [ ] **PERS-03**: Advisors table stores name, system_prompt, creator_id (null for defaults), is_public flag
+- [x] **PERS-03**: Advisors table stores name, system_prompt, creator_id (null for defaults), is_public flag
 - [ ] **PERS-04**: Backend enforces Socratic wrapper around persona prompt before sending to LLM
 
 ### Advisor Node
@@ -109,7 +109,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AI-05 | Phase 1 | Pending |
 | PERS-01 | Phase 2 | Pending |
 | PERS-02 | Phase 2 | Pending |
-| PERS-03 | Phase 1 | Pending |
+| PERS-03 | Phase 1 | Complete |
 | PERS-04 | Phase 1 | Pending |
 | ADV-01 | Phase 2 | Pending |
 | ADV-02 | Phase 2 | Pending |
