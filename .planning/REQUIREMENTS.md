@@ -43,7 +43,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **SPLIT-01**: User can right-click a node and select "Provoke → [Current Persona]" from context menu
 - [x] **SPLIT-02**: System reads target node and its direct ancestors, generates a provocation question
-- [ ] **SPLIT-03**: System creates a new edge with the question as label, pointing to a newly created empty node
+- [x] **SPLIT-03**: System creates a new edge with the question as label, pointing to a newly created empty node
 - [x] **SPLIT-04**: Empty node shows glowing placeholder text "Type your answer here..." forcing user to think and type
 
 ### Billing
@@ -124,7 +124,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GHOST-06 | Phase 3 | Complete |
 | SPLIT-01 | Phase 3 | Complete |
 | SPLIT-02 | Phase 3 | Complete |
-| SPLIT-03 | Phase 3 | Pending |
+| SPLIT-03 | Phase 3 | Complete |
 | SPLIT-04 | Phase 3 | Complete |
 | BILL-01 | Phase 4 | Pending |
 | BILL-02 | Phase 4 | Pending |

@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Backend AI Foundation** - OpenRouter proxy, graph serialization, prompt architecture, Prisma models, and SSE streaming (completed 2026-03-14)
 - [ ] **Phase 2: Personas and Advisor Node** - Persona selector, default advisors, drag-to-canvas advisor node, question node generation
-- [ ] **Phase 3: Ghost Edges and Split-Path Provocation** - Full-canvas scan for missing connections, right-click provocation on stuck nodes
+- [x] **Phase 3: Ghost Edges and Split-Path Provocation** - Full-canvas scan for missing connections, right-click provocation on stuck nodes (completed 2026-03-14)
 - [ ] **Phase 4: Subscription Billing** - Stripe checkout, customer portal, webhook handling, usage metering with tier enforcement
 - [ ] **Phase 5: Telemetry and Polish** - Event instrumentation across all AI interactions for quality feedback loops
 
@@ -63,7 +63,7 @@ Plans:
   3. User can accept a ghost edge (converting it to a permanent edge) or reject it (deleting it) using buttons on the edge
   4. User can right-click any node, select "Provoke" from the context menu, and a new edge+empty node appears with a provocation question as the edge label and glowing placeholder text in the empty node
   5. The provocation reads the target node and its ancestors, producing a contextually relevant question that forces the user to think deeper
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] 03-01-PLAN.md — Backend scan/provoke endpoints, prompt builders, API client helpers
@@ -109,6 +109,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 1. Backend AI Foundation | 3/3 | Complete   | 2026-03-14 |
 | 2. Personas and Advisor Node | 1/2 | In Progress|  |
-| 3. Ghost Edges and Split-Path Provocation | 2/3 | In Progress|  |
+| 3. Ghost Edges and Split-Path Provocation | 3/3 | Complete   | 2026-03-14 |
 | 4. Subscription Billing | 0/2 | Not started | - |
 | 5. Telemetry and Polish | 0/1 | Not started | - |
