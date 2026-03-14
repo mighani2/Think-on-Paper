@@ -102,46 +102,46 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AI-01 | — | Pending |
-| AI-02 | — | Pending |
-| AI-03 | — | Pending |
-| AI-04 | — | Pending |
-| AI-05 | — | Pending |
-| PERS-01 | — | Pending |
-| PERS-02 | — | Pending |
-| PERS-03 | — | Pending |
-| PERS-04 | — | Pending |
-| ADV-01 | — | Pending |
-| ADV-02 | — | Pending |
-| ADV-03 | — | Pending |
-| ADV-04 | — | Pending |
-| ADV-05 | — | Pending |
-| GHOST-01 | — | Pending |
-| GHOST-02 | — | Pending |
-| GHOST-03 | — | Pending |
-| GHOST-04 | — | Pending |
-| GHOST-05 | — | Pending |
-| GHOST-06 | — | Pending |
-| SPLIT-01 | — | Pending |
-| SPLIT-02 | — | Pending |
-| SPLIT-03 | — | Pending |
-| SPLIT-04 | — | Pending |
-| BILL-01 | — | Pending |
-| BILL-02 | — | Pending |
-| BILL-03 | — | Pending |
-| BILL-04 | — | Pending |
-| BILL-05 | — | Pending |
-| BILL-06 | — | Pending |
-| TEL-01 | — | Pending |
-| TEL-02 | — | Pending |
-| TEL-03 | — | Pending |
-| TEL-04 | — | Pending |
+| AI-01 | Phase 1 | Pending |
+| AI-02 | Phase 1 | Pending |
+| AI-03 | Phase 1 | Pending |
+| AI-04 | Phase 1 | Pending |
+| AI-05 | Phase 1 | Pending |
+| PERS-01 | Phase 2 | Pending |
+| PERS-02 | Phase 2 | Pending |
+| PERS-03 | Phase 1 | Pending |
+| PERS-04 | Phase 1 | Pending |
+| ADV-01 | Phase 2 | Pending |
+| ADV-02 | Phase 2 | Pending |
+| ADV-03 | Phase 2 | Pending |
+| ADV-04 | Phase 2 | Pending |
+| ADV-05 | Phase 2 | Pending |
+| GHOST-01 | Phase 3 | Pending |
+| GHOST-02 | Phase 3 | Pending |
+| GHOST-03 | Phase 3 | Pending |
+| GHOST-04 | Phase 3 | Pending |
+| GHOST-05 | Phase 3 | Pending |
+| GHOST-06 | Phase 3 | Pending |
+| SPLIT-01 | Phase 3 | Pending |
+| SPLIT-02 | Phase 3 | Pending |
+| SPLIT-03 | Phase 3 | Pending |
+| SPLIT-04 | Phase 3 | Pending |
+| BILL-01 | Phase 4 | Pending |
+| BILL-02 | Phase 4 | Pending |
+| BILL-03 | Phase 4 | Pending |
+| BILL-04 | Phase 4 | Pending |
+| BILL-05 | Phase 4 | Pending |
+| BILL-06 | Phase 4 | Pending |
+| TEL-01 | Phase 5 | Pending |
+| TEL-02 | Phase 5 | Pending |
+| TEL-03 | Phase 5 | Pending |
+| TEL-04 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 34 total
-- Mapped to phases: 0
-- Unmapped: 34 ⚠️
+- Mapped to phases: 34
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-14*
-*Last updated: 2026-03-14 after initial definition*
+*Last updated: 2026-03-14 after roadmap creation*
