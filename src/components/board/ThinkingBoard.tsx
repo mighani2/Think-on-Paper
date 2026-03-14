@@ -149,6 +149,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
                 ...node,
                 parentId: undefined,
                 expandParent: undefined,
+                zIndex: undefined,
                 position: {
                   x: node.position.x + parent.position.x,
                   y: node.position.y + parent.position.y,
@@ -480,7 +481,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
               x: absoluteX - targetGroup.position.x,
               y: absoluteY - targetGroup.position.y
             },
-            expandParent: true
+            expandParent: true,
+            zIndex: 1
           };
         } else {
           // Node dropped outside all locked groups or in unlocked group — remove parent if it had one
@@ -502,7 +504,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
                 x: finalX + parentX,
                 y: finalY + parentY
               },
-              expandParent: undefined
+              expandParent: undefined,
+              zIndex: undefined
             };
           }
           // No group involvement — apply snapped position

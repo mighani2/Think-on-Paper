@@ -109,7 +109,8 @@ export function GroupNode({
               x: n.position.x + gx,
               y: n.position.y + gy
             },
-            expandParent: undefined
+            expandParent: undefined,
+            zIndex: undefined
           };
         }
         return n;
@@ -182,7 +183,8 @@ export function GroupNode({
                 position: {
                   x: absX - gx,
                   y: absY - gy
-                }
+                },
+                zIndex: 1
               };
             }
           } else {
@@ -193,7 +195,8 @@ export function GroupNode({
                 position: {
                   x: n.position.x + gx,
                   y: n.position.y + gy
-                }
+                },
+                zIndex: undefined
               };
             }
           }
