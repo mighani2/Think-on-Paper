@@ -32,8 +32,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Ghost Edges
 
-- [ ] **GHOST-01**: User can click a "Scan Graph" button in the toolbar to trigger full-canvas AI analysis
-- [ ] **GHOST-02**: System generates 1-3 ghost edges connecting existing nodes that lack a direct relationship
+- [x] **GHOST-01**: User can click a "Scan Graph" button in the toolbar to trigger full-canvas AI analysis
+- [x] **GHOST-02**: System generates 1-3 ghost edges connecting existing nodes that lack a direct relationship
 - [x] **GHOST-03**: Ghost edges render as pulsating, dashed, amber-colored lines distinct from regular edges
 - [x] **GHOST-04**: Each ghost edge has a label indicating the suggested relationship (e.g., "[Contradicts?]", "[Missing Dependency?]")
 - [x] **GHOST-05**: Hovering over ghost edge label shows tooltip with AI rationale
@@ -42,7 +42,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Split-Path Provocation
 
 - [x] **SPLIT-01**: User can right-click a node and select "Provoke → [Current Persona]" from context menu
-- [ ] **SPLIT-02**: System reads target node and its direct ancestors, generates a provocation question
+- [x] **SPLIT-02**: System reads target node and its direct ancestors, generates a provocation question
 - [ ] **SPLIT-03**: System creates a new edge with the question as label, pointing to a newly created empty node
 - [x] **SPLIT-04**: Empty node shows glowing placeholder text "Type your answer here..." forcing user to think and type
 
@@ -116,14 +116,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ADV-03 | Phase 2 | Pending |
 | ADV-04 | Phase 2 | Pending |
 | ADV-05 | Phase 2 | Complete |
-| GHOST-01 | Phase 3 | Pending |
-| GHOST-02 | Phase 3 | Pending |
+| GHOST-01 | Phase 3 | Complete |
+| GHOST-02 | Phase 3 | Complete |
 | GHOST-03 | Phase 3 | Complete |
 | GHOST-04 | Phase 3 | Complete |
 | GHOST-05 | Phase 3 | Complete |
 | GHOST-06 | Phase 3 | Complete |
 | SPLIT-01 | Phase 3 | Complete |
-| SPLIT-02 | Phase 3 | Pending |
+| SPLIT-02 | Phase 3 | Complete |
 | SPLIT-03 | Phase 3 | Pending |
 | SPLIT-04 | Phase 3 | Complete |
 | BILL-01 | Phase 4 | Pending |

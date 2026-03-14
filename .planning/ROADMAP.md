@@ -63,7 +63,7 @@ Plans:
   3. User can accept a ghost edge (converting it to a permanent edge) or reject it (deleting it) using buttons on the edge
   4. User can right-click any node, select "Provoke" from the context menu, and a new edge+empty node appears with a provocation question as the edge label and glowing placeholder text in the empty node
   5. The provocation reads the target node and its ancestors, producing a contextually relevant question that forces the user to think deeper
-**Plans:** 3 plans
+**Plans:** 2/3 plans executed
 
 Plans:
 - [ ] 03-01-PLAN.md — Backend scan/provoke endpoints, prompt builders, API client helpers
@@ -109,6 +109,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 |-------|----------------|--------|-----------|
 | 1. Backend AI Foundation | 3/3 | Complete   | 2026-03-14 |
 | 2. Personas and Advisor Node | 1/2 | In Progress|  |
-| 3. Ghost Edges and Split-Path Provocation | 0/3 | Not started | - |
+| 3. Ghost Edges and Split-Path Provocation | 2/3 | In Progress|  |
 | 4. Subscription Billing | 0/2 | Not started | - |
 | 5. Telemetry and Polish | 0/1 | Not started | - |

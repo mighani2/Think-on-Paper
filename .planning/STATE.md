@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: completed
 stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-03-14T21:41:04.604Z"
+last_updated: "2026-03-14T21:41:26.906Z"
 last_activity: 2026-03-14 -- Completed plan 02-01 (static advisor components)
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 6
   percent: 80
 ---
 
@@ -21,23 +21,23 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-14)
 
 **Core value:** The AI preserves cognitive ownership -- it asks, it doesn't answer. Every interaction forces the user to think, type, and decide.
-**Current focus:** Phase 2: Personas and Advisor Node
+**Current focus:** Phase 3: Ghost Edges and Split-Path Provocation
 
 ## Current Position
 
-Phase: 2 of 5 (Personas and Advisor Node)
-Plan: 1 of 2 in current phase
+Phase: 3 of 5 (Ghost Edges and Split-Path Provocation)
+Plan: 1 of 3 in current phase
 Status: Plan 01 complete
-Last activity: 2026-03-14 -- Completed plan 02-01 (static advisor components)
+Last activity: 2026-03-14 -- Completed plan 03-01 (backend AI endpoints)
 
-Progress: [████████░░] 80%
+Progress: [██████░░░░] 63%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 2 min
-- Total execution time: 0.13 hours
+- Total execution time: 0.17 hours
 
 **By Phase:**
 
@@ -45,13 +45,13 @@ Progress: [████████░░] 80%
 |-------|-------|-------|----------|
 | 01-backend-ai-foundation | 3 | 6 min | 2 min |
 | 02-personas-and-advisor-node | 1 | 2 min | 2 min |
+| 03-ghost-edges-and-split-path | 1 | 2 min | 2 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (2 min), 01-02 (2 min), 01-03 (2 min), 02-01 (2 min)
+- Last 5 plans: 01-02 (2 min), 01-03 (2 min), 02-01 (2 min), 03-01 (2 min)
 - Trend: stable
 
 *Updated after each plan completion*
-| Phase 03 P02 | 1 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -72,6 +72,9 @@ Recent decisions affecting current work:
 - [02-01]: Used CustomEvent dispatch for re-ask button (decoupled from ThinkingBoard wiring)
 - [02-01]: Separate source/target handles with s-/t- prefixed IDs for flexible edge connectivity
 - [02-01]: Shimmer skeleton uses CSS custom property gradient for automatic theme adaptation
+- [03-01]: Scan endpoint collects full streaming response then parses JSON (OpenRouter streaming-only interface)
+- [03-01]: Added markdown code fence stripping before JSON.parse for LLM formatting quirks
+- [03-01]: extractAncestors uses BFS with max depth 3 to bound context size
 - [Phase 03]: Ghost edges use getBezierPath (simpler than CustomEdge bendable bezier) since they are static suggestions
 - [Phase 03]: Accept/reject buttons use same opacity-0 group-hover pattern as ThoughtNode delete button for consistency
 - [Phase 03]: Added --edge-color CSS variable so ghost-accept animation can transition to normal edge color
@@ -87,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T21:41:04.601Z
-Stopped at: Completed 03-02-PLAN.md
-Resume file: None
+Last session: 2026-03-14T21:40:32Z
+Stopped at: Completed 03-01-PLAN.md
+Resume file: .planning/phases/03-ghost-edges-and-split-path-provocation/03-01-SUMMARY.md
