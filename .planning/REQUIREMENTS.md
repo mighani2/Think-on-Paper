@@ -10,8 +10,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### AI Infrastructure
 
 - [ ] **AI-01**: Backend proxies all LLM calls through OpenRouter with server-side API key (user never sees keys)
-- [ ] **AI-02**: Backend serializes graph topology (nodes, edges, group membership) as structured JSON for LLM context — not raw text
-- [ ] **AI-03**: Immutable Socratic system prompt wraps all persona prompts server-side — personas cannot override the "never give answers" directive
+- [x] **AI-02**: Backend serializes graph topology (nodes, edges, group membership) as structured JSON for LLM context — not raw text
+- [x] **AI-03**: Immutable Socratic system prompt wraps all persona prompts server-side — personas cannot override the "never give answers" directive
 - [ ] **AI-04**: Backend supports model selection per advisor (different OpenRouter models per persona)
 - [ ] **AI-05**: LLM responses stream to frontend via SSE for perceived latency improvement
 
@@ -20,7 +20,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **PERS-01**: User can select an active advisor persona from a dropdown in the toolbar
 - [ ] **PERS-02**: System ships with 4+ default advisors (e.g., "Solution Architect", "Devil's Advocate", "McKinsey Consultant", "SaaS GTM Engineer")
 - [x] **PERS-03**: Advisors table stores name, system_prompt, creator_id (null for defaults), is_public flag
-- [ ] **PERS-04**: Backend enforces Socratic wrapper around persona prompt before sending to LLM
+- [x] **PERS-04**: Backend enforces Socratic wrapper around persona prompt before sending to LLM
 
 ### Advisor Node
 
@@ -103,14 +103,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | AI-01 | Phase 1 | Pending |
-| AI-02 | Phase 1 | Pending |
-| AI-03 | Phase 1 | Pending |
+| AI-02 | Phase 1 | Complete |
+| AI-03 | Phase 1 | Complete |
 | AI-04 | Phase 1 | Pending |
 | AI-05 | Phase 1 | Pending |
 | PERS-01 | Phase 2 | Pending |
 | PERS-02 | Phase 2 | Pending |
 | PERS-03 | Phase 1 | Complete |
-| PERS-04 | Phase 1 | Pending |
+| PERS-04 | Phase 1 | Complete |
 | ADV-01 | Phase 2 | Pending |
 | ADV-02 | Phase 2 | Pending |
 | ADV-03 | Phase 2 | Pending |
