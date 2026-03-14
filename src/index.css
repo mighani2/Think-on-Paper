@@ -27,6 +27,8 @@
     --destructive-foreground: hsl(210 40% 98%);
     --ring: hsl(215 20.2% 65.1%);
     --radius: 0.5rem;
+    --advisor-accent: 139 92 246;
+    --question-accent: 20 184 166;
   }
   :root[class~="dark"] {
     --background: hsl(224 71% 4%);
@@ -49,6 +51,8 @@
     --destructive-foreground: hsl(210 40% 98%);
     --ring: hsl(216 34% 17%);
     --radius: 0.5rem;
+    --advisor-accent: 167 139 250;
+    --question-accent: 45 212 191;
   }
 }
 @layer base {
@@ -139,4 +143,36 @@
 .rich-text-editor s,
 .rich-text-editor strike {
   text-decoration: line-through;
+}
+
+/* ── Advisor & Question Node animations ── */
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes fadeSlideIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes advisorPulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--advisor-accent), 0.4); }
+  50% { transform: scale(1.05); box-shadow: 0 0 16px 4px rgba(var(--advisor-accent), 0.3); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(var(--advisor-accent), 0); }
+}
+
+.advisor-pulse {
+  animation: advisorPulse 1.5s ease-in-out infinite;
+}
+
+.shimmer-bg {
+  background: linear-gradient(90deg, rgba(var(--question-accent), 0.1) 25%, rgba(var(--question-accent), 0.25) 50%, rgba(var(--question-accent), 0.1) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.question-node-enter {
+  animation: fadeSlideIn 300ms ease-out;
 }
