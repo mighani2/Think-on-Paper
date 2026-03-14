@@ -50,3 +50,83 @@ export function prepareSubgraphForAPI(nodes: Node[], edges: Edge[]) {
     })),
   };
 }
+
+/**
+ * Extract ancestors of a target node by following inbound edges recursively.
+ * Traverses up to 3 levels deep. Excludes advisor and question node types.
+ */
+export function extractAncestors(
+  targetNodeId: string,
+  allNodes: Node[],
+  allEdges: Edge[]
+): { nodes: Node[]; edges: Edge[] } {
+  const visited = new Set<string>();
+  const collectedNodeIds = new Set<string>([targetNodeId]);
+  const collectedEdges: Edge[] = [];
+
+  // BFS inbound traversal, max 3 levels
+  let frontier = [targetNodeId];
+  for (let depth = 0; depth < 3 && frontier.length > 0; depth++) {
+    const nextFrontier: string[] = [];
+    for (const nodeId of frontier) {
+      if (visited.has(nodeId)) continue;
+      visited.add(nodeId);
+
+      // Find inbound edges (edges where target === nodeId)
+      const inbound = allEdges.filter((e) => e.target === nodeId);
+      for (const edge of inbound) {
+        collectedEdges.push(edge);
+        if (!collectedNodeIds.has(edge.source)) {
+          collectedNodeIds.add(edge.source);
+          nextFrontier.push(edge.source);
+        }
+      }
+    }
+    frontier = nextFrontier;
+  }
+
+  // Filter nodes — exclude advisor and question types
+  const nodes = allNodes.filter(
+    (n) => collectedNodeIds.has(n.id) && n.type !== 'advisor' && n.type !== 'question'
+  );
+
+  // Only keep edges where both endpoints are in the filtered nodes
+  const finalNodeIds = new Set(nodes.map((n) => n.id));
+  const edges = collectedEdges.filter(
+    (e) => finalNodeIds.has(e.source) && finalNodeIds.has(e.target)
+  );
+
+  return { nodes, edges };
+}
+
+/**
+ * Prepare the full canvas for the scan API endpoint.
+ * Filters out advisor/question nodes and ghost edges — only user-created content.
+ * Same output shape as prepareSubgraphForAPI.
+ */
+export function prepareFullCanvasForAPI(nodes: Node[], edges: Edge[]) {
+  const filteredNodes = nodes.filter(
+    (n) => n.type !== 'advisor' && n.type !== 'question'
+  );
+  const filteredEdges = edges.filter(
+    (e) => e.type !== 'ghost'
+  );
+  const nodeIds = new Set(filteredNodes.map((n) => n.id));
+  const validEdges = filteredEdges.filter(
+    (e) => nodeIds.has(e.source) && nodeIds.has(e.target)
+  );
+
+  return {
+    nodes: filteredNodes.map((n) => ({
+      id: n.id,
+      type: n.type,
+      data: { label: n.data?.label, notes: n.data?.notes },
+      parentId: n.parentId,
+    })),
+    edges: validEdges.map((e) => ({
+      source: e.source,
+      target: e.target,
+      data: e.data,
+    })),
+  };
+}
