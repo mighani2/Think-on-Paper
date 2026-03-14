@@ -63,12 +63,12 @@ Plans:
   3. User can accept a ghost edge (converting it to a permanent edge) or reject it (deleting it) using buttons on the edge
   4. User can right-click any node, select "Provoke" from the context menu, and a new edge+empty node appears with a provocation question as the edge label and glowing placeholder text in the empty node
   5. The provocation reads the target node and its ancestors, producing a contextually relevant question that forces the user to think deeper
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md — Backend scan/provoke endpoints, prompt builders, API client helpers
+- [ ] 03-02-PLAN.md — GhostEdge component, ContextMenu, ScanOverlay, CSS animations
+- [ ] 03-03-PLAN.md — Hooks and ThinkingBoard wiring for scan and provocation flows
 
 ### Phase 4: Subscription Billing
 **Goal**: Users on the free tier hit a usage limit after 50 AI calls/month and can upgrade to Pro (500 calls/month) via Stripe — with self-service subscription management
