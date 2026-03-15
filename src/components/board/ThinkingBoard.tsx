@@ -17,7 +17,6 @@ import {
   EdgeTypes,
   useViewport,
   OnSelectionChangeParams,
-  NodeDragHandler,
   NodeChange,
   reconnectEdge,
   OnReconnect } from
@@ -64,7 +63,7 @@ export interface ThinkingBoardProps {
   onCanvasChange?: (state: {
     nodes: unknown[];
     edges: unknown[];
-    theme: string;
+    theme: BoardTheme;
     viewport: { x: number; y: number; zoom: number };
     edgeCounter: number;
     showOrder: boolean;
@@ -549,8 +548,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
   );
 
   // Alignment guides during drag
-  const onNodeDrag: NodeDragHandler = useCallback(
-    (_event, draggedNode) => {
+  const onNodeDrag = useCallback(
+    (_event: React.MouseEvent, draggedNode: Node) => {
       if (draggedNode.type === 'group') {
         setGuides([]);
         return;
@@ -614,8 +613,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     [nodes, setNodes, toAbsolute]
   );
   // When a node stops being dragged, check if it landed inside a group
-  const onNodeDragStop: NodeDragHandler = useCallback(
-    (_event, draggedNode) => {
+  const onNodeDragStop = useCallback(
+    (_event: React.MouseEvent, draggedNode: Node) => {
       // Clear alignment guides
       setGuides([]);
       // Only process thought nodes

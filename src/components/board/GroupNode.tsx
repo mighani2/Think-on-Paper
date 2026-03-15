@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import '@xyflow/react/dist/style.css';
 import {
   NodeProps,
@@ -42,7 +42,7 @@ export function GroupNode({
   const inputRef = useRef<HTMLInputElement>(null);
   const { setNodes, deleteElements } = useReactFlow();
   const nodeLookup = useStore((s) => s.nodeLookup);
-  const { theme } = useBoardTheme();
+  useBoardTheme();
   const groupData = data as GroupNodeData;
   const isLocked = groupData.locked ?? false;
   const groupColor = groupData.color || '';

@@ -97,6 +97,7 @@ router.post('/ask', async (req: AuthRequest, res: Response) => {
     const decoder = new TextDecoder();
 
     try {
+      // eslint-disable-next-line no-constant-condition
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -201,6 +202,7 @@ router.post('/scan', async (req: AuthRequest, res: Response) => {
     const decoder = new TextDecoder();
 
     try {
+      // eslint-disable-next-line no-constant-condition
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -239,6 +241,7 @@ router.post('/scan', async (req: AuthRequest, res: Response) => {
             userId: req.userId!,
             metadata: { distance_between_nodes: distance, label: suggestion.label },
           },
+        // eslint-disable-next-line @typescript-eslint/no-empty-function
         }).catch(() => {}); // fire-and-forget, silent failure
       }
 
@@ -324,6 +327,7 @@ router.post('/provoke', async (req: AuthRequest, res: Response) => {
     const decoder = new TextDecoder();
 
     try {
+      // eslint-disable-next-line no-constant-condition
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;

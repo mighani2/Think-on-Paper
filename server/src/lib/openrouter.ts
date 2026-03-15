@@ -58,7 +58,7 @@ export async function streamChatCompletion({
   });
 
   if (!response.ok) {
-    let errorMessage = 'AI service is temporarily unavailable';
+    const errorMessage = 'AI service is temporarily unavailable';
     try {
       const errorBody = await response.json();
       // Log full error for debugging, return friendly message

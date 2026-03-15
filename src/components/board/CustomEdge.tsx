@@ -20,6 +20,7 @@ export interface CustomEdgeData {
   orderPosition?: number;
   orderColor?: string;
   bendOffset?: { x: number; y: number };
+  [key: string]: unknown;
 }
 
 const NEURON_EDGE_COLOR = '#6366a0';

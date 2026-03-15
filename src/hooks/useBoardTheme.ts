@@ -1,4 +1,4 @@
-import React, { createContext, useContext } from 'react';
+import { createContext, useContext } from 'react';
 
 export type BoardTheme = 'clean' | 'neuron';
 
@@ -9,6 +9,7 @@ interface BoardThemeContextValue {
 
 export const BoardThemeContext = createContext<BoardThemeContextValue>({
   theme: 'neuron',
+  // eslint-disable-next-line @typescript-eslint/no-empty-function
   toggleTheme: () => {}
 });
 

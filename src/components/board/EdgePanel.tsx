@@ -9,7 +9,6 @@ import {
   MinusIcon,
   StickyNoteIcon,
   ChevronDownIcon,
-  ChevronUpIcon,
   HashIcon } from
 'lucide-react';
 import { CustomEdgeData } from './CustomEdge';

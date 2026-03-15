@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { SparklesIcon } from 'lucide-react';
 import { Advisor } from '../../types/advisor';
 import { getAdvisorEmoji } from '../../lib/advisorEmojis';
