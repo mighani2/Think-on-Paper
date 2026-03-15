@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { createParser, type EventSourceMessage } from 'eventsource-parser';
 import prisma from '../lib/prisma.js';
-import { authMiddleware, AuthRequest } from '../middleware/auth.js';
+import { AuthRequest } from '../middleware/auth.js';
 import { streamChatCompletion, DEFAULT_MODEL } from '../lib/openrouter.js';
 import { serializeGraphToString } from '../lib/graphSerializer.js';
 import { buildSocraticMessages, buildScanMessages, buildProvocationMessages } from '../lib/prompts.js';
@@ -10,7 +10,7 @@ const router = Router();
 
 // ── GET /advisors — list public advisors ────────────────────────────────────
 
-router.get('/advisors', authMiddleware, async (_req: AuthRequest, res: Response) => {
+router.get('/advisors', async (_req: AuthRequest, res: Response) => {
   try {
     const advisors = await prisma.advisor.findMany({
       where: { isPublic: true },
@@ -24,7 +24,7 @@ router.get('/advisors', authMiddleware, async (_req: AuthRequest, res: Response)
 
 // ── POST /ask — streamed Socratic AI response ──────────────────────────────
 
-router.post('/ask', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/ask', async (req: AuthRequest, res: Response) => {
   const { graph, advisorId, model: requestModel } = req.body;
 
   // --- Validation ---
@@ -78,12 +78,13 @@ router.post('/ask', authMiddleware, async (req: AuthRequest, res: Response) => {
     }
 
     // --- Parse SSE and forward to client ---
+    let streamSuccess = false;
     const parser = createParser({
       onEvent(event: EventSourceMessage) {
         // Forward each event as-is to the client
         if (event.data === '[DONE]') {
+          streamSuccess = true;
           res.write('data: [DONE]\n\n');
-          res.end();
           return;
         }
         res.write(`data: ${event.data}\n\n`);
@@ -110,6 +111,14 @@ router.post('/ask', authMiddleware, async (req: AuthRequest, res: Response) => {
       res.write(`data: ${JSON.stringify({ error: { message: 'AI is temporarily unavailable' } })}\n\n`);
     }
 
+    // Increment usage only on successful stream completion
+    if (streamSuccess) {
+      await prisma.user.update({
+        where: { id: req.userId },
+        data: { currentMonthUsage: { increment: 1 } },
+      });
+    }
+
     // Ensure response is ended
     if (!res.writableEnded) {
       res.end();
@@ -128,7 +137,7 @@ router.post('/ask', authMiddleware, async (req: AuthRequest, res: Response) => {
 
 // ── POST /scan — ghost edge suggestions (non-streaming JSON) ───────────────
 
-router.post('/scan', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/scan', async (req: AuthRequest, res: Response) => {
   const { graph, advisorId } = req.body;
 
   // --- Validation ---
@@ -212,6 +221,11 @@ router.post('/scan', authMiddleware, async (req: AuthRequest, res: Response) => 
         res.json({ suggestions: [], error: 'Could not parse AI response' });
         return;
       }
+      // Increment usage only on successful parse
+      await prisma.user.update({
+        where: { id: req.userId },
+        data: { currentMonthUsage: { increment: 1 } },
+      });
       res.json({ suggestions });
     } catch {
       res.json({ suggestions: [], error: 'Could not parse AI response' });
@@ -224,7 +238,7 @@ router.post('/scan', authMiddleware, async (req: AuthRequest, res: Response) => 
 
 // ── POST /provoke — streamed provocation question (SSE) ────────────────────
 
-router.post('/provoke', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/provoke', async (req: AuthRequest, res: Response) => {
   const { graph, advisorId } = req.body;
 
   // --- Validation ---
@@ -278,11 +292,12 @@ router.post('/provoke', authMiddleware, async (req: AuthRequest, res: Response) 
     }
 
     // --- Parse SSE and forward to client ---
+    let provokeStreamSuccess = false;
     const parser = createParser({
       onEvent(event: EventSourceMessage) {
         if (event.data === '[DONE]') {
+          provokeStreamSuccess = true;
           res.write('data: [DONE]\n\n');
-          res.end();
           return;
         }
         res.write(`data: ${event.data}\n\n`);
@@ -302,6 +317,14 @@ router.post('/provoke', authMiddleware, async (req: AuthRequest, res: Response) 
       if (streamErr?.name === 'AbortError') return;
       console.error('Provoke stream error:', streamErr);
       res.write(`data: ${JSON.stringify({ error: { message: 'AI is temporarily unavailable' } })}\n\n`);
+    }
+
+    // Increment usage only on successful stream completion
+    if (provokeStreamSuccess) {
+      await prisma.user.update({
+        where: { id: req.userId },
+        data: { currentMonthUsage: { increment: 1 } },
+      });
     }
 
     if (!res.writableEnded) {
