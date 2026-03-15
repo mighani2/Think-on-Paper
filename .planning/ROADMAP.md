@@ -80,11 +80,11 @@ Plans:
   3. User can click "Upgrade to Pro" and complete payment through Stripe Checkout, after which their limit increases to 500 calls/month
   4. Pro user can access Stripe Customer Portal to cancel subscription or update payment method, and cancellation downgrades them to free tier
   5. Stripe webhook events (subscription created, cancelled, payment failed) update the user's local subscription status in real-time
-**Plans**: TBD
+**Plans:** 2 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
+- [ ] 04-01-PLAN.md — Backend billing infrastructure: Prisma schema, Stripe client, usage middleware, billing routes, webhook handler
+- [ ] 04-02-PLAN.md — Usage increment wiring in AI routes, frontend billing UI (counter, modal, toolbar integration)
 
 ### Phase 5: Telemetry and Polish
 **Goal**: All AI interactions are instrumented with telemetry events, enabling data-driven prompt tuning and product quality feedback loops
