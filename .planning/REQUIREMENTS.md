@@ -57,7 +57,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Telemetry
 
-- [ ] **TEL-01**: System logs `ai_ghost_edge_generated` event with persona_used and distance_between_nodes
+- [x] **TEL-01**: System logs `ai_ghost_edge_generated` event with persona_used and distance_between_nodes
 - [ ] **TEL-02**: System logs `ai_ghost_edge_resolved` event with action_taken (accepted/rejected)
 - [ ] **TEL-03**: System logs `ai_advisor_node_dropped` event with persona_used
 - [ ] **TEL-04**: System logs `ai_provocation_answered` event with time_to_answer_seconds
@@ -132,7 +132,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BILL-04 | Phase 4 | Complete |
 | BILL-05 | Phase 4 | Complete |
 | BILL-06 | Phase 4 | Complete |
-| TEL-01 | Phase 5 | Pending |
+| TEL-01 | Phase 5 | Complete |
 | TEL-02 | Phase 5 | Pending |
 | TEL-03 | Phase 5 | Pending |
 | TEL-04 | Phase 5 | Pending |
