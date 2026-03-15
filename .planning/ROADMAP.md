@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Backend AI Foundation** - OpenRouter proxy, graph serialization, prompt architecture, Prisma models, and SSE streaming (completed 2026-03-14)
 - [x] **Phase 2: Personas and Advisor Node** - Persona selector, default advisors, drag-to-canvas advisor node, question node generation (completed 2026-03-15)
 - [x] **Phase 3: Ghost Edges and Split-Path Provocation** - Full-canvas scan for missing connections, right-click provocation on stuck nodes (completed 2026-03-14)
-- [ ] **Phase 4: Subscription Billing** - Stripe checkout, customer portal, webhook handling, usage metering with tier enforcement
+- [x] **Phase 4: Subscription Billing** - Stripe checkout, customer portal, webhook handling, usage metering with tier enforcement (completed 2026-03-15)
 - [ ] **Phase 5: Telemetry and Polish** - Event instrumentation across all AI interactions for quality feedback loops
 
 ## Phase Details
@@ -80,7 +80,7 @@ Plans:
   3. User can click "Upgrade to Pro" and complete payment through Stripe Checkout, after which their limit increases to 500 calls/month
   4. Pro user can access Stripe Customer Portal to cancel subscription or update payment method, and cancellation downgrades them to free tier
   5. Stripe webhook events (subscription created, cancelled, payment failed) update the user's local subscription status in real-time
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] 04-00-PLAN.md — Wave 0 test stubs: failing tests for all BILL requirements (usage middleware, billing routes, webhooks)
@@ -111,5 +111,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Backend AI Foundation | 3/3 | Complete   | 2026-03-14 |
 | 2. Personas and Advisor Node | 2/2 | Complete   | 2026-03-15 |
 | 3. Ghost Edges and Split-Path Provocation | 3/3 | Complete   | 2026-03-14 |
-| 4. Subscription Billing | 2/3 | In Progress|  |
+| 4. Subscription Billing | 3/3 | Complete   | 2026-03-15 |
 | 5. Telemetry and Polish | 0/1 | Not started | - |
