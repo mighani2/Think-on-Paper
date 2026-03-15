@@ -129,6 +129,23 @@ export async function createPortalSession(): Promise<{ url: string }> {
   return request('/billing/portal', { method: 'POST' });
 }
 
+// Telemetry (fire-and-forget)
+export function logTelemetryEvent(
+  eventType: string,
+  sessionId: string,
+  metadata: Record<string, unknown> = {}
+): void {
+  const token = getToken();
+  fetch(`${API_BASE}/telemetry`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ eventType, sessionId, metadata }),
+  }).catch(() => {}); // fire-and-forget
+}
+
 // Advisors
 import type { Advisor } from '../types/advisor';
 
@@ -225,7 +242,8 @@ export function streamScan(
   graph: { nodes: unknown[]; edges: unknown[] },
   advisorId: string,
   onSuccess: (suggestions: ScanSuggestion[]) => void,
-  onError: (error: string) => void
+  onError: (error: string) => void,
+  sessionId?: string
 ): AbortController {
   const controller = new AbortController();
   const token = getToken();
@@ -238,7 +256,7 @@ export function streamScan(
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ graph, advisorId }),
+        body: JSON.stringify({ graph, advisorId, ...(sessionId ? { sessionId } : {}) }),
         signal: controller.signal,
       });
 

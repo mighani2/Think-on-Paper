@@ -142,6 +142,7 @@ export function WorkspacePage({ sessionId, onBackToSessions }: WorkspacePageProp
         <ReactFlowProvider>
           <ThinkingBoard
             ref={boardRef}
+            sessionId={sessionId}
             initialData={initialData}
             onCanvasChange={handleCanvasChange}
           />

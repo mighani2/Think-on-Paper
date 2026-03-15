@@ -11,6 +11,7 @@ interface UseProvocationParams {
   advisorId: string;
   showToast: (msg: string) => void;
   onAISuccess?: () => void;
+  sessionId: string;
 }
 
 export function useProvocation({
@@ -21,6 +22,7 @@ export function useProvocation({
   advisorId,
   showToast,
   onAISuccess,
+  sessionId,
 }: UseProvocationParams) {
   const getProvocationCount = useCallback(
     (nodeId: string): number => {
@@ -67,6 +69,7 @@ export function useProvocation({
           placeholder: 'Type your answer here...',
           provocationQuestion: '',
           color: undefined,
+          sessionId,
         },
       };
 
@@ -143,7 +146,7 @@ export function useProvocation({
         }
       );
     },
-    [advisorId, setNodes, setEdges, getNodes, getEdges, getProvocationCount, showToast, onAISuccess]
+    [advisorId, setNodes, setEdges, getNodes, getEdges, getProvocationCount, showToast, onAISuccess, sessionId]
   );
 
   return { triggerProvoke, getProvocationCount };

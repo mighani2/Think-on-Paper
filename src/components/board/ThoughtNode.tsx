@@ -4,6 +4,7 @@ import { Handle, Position, NodeProps, useReactFlow } from '@xyflow/react';
 import { XIcon, StickyNoteIcon } from 'lucide-react';
 import { RichTextNotes } from './RichTextNotes';
 import { useBoardTheme } from '../../hooks/useBoardTheme';
+import { logTelemetryEvent } from '../../lib/api';
 export interface ThoughtNodeData {
   label: string;
   color?: string;
@@ -12,6 +13,7 @@ export interface ThoughtNodeData {
   isLoading?: boolean;
   placeholder?: string;
   provocationQuestion?: string;
+  sessionId?: string;
   [key: string]: unknown;
 }
 const NEURON_COLORS = [
@@ -107,6 +109,16 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
   const hasNotes = !!(notes && notes.trim());
   const isProvocation = nodeData.isProvocation === true && !nodeData.label;
   const isProvocationLoading = nodeData.isLoading === true;
+
+  // TEL-04: Provocation answer timing
+  const provocationReadyTimeRef = useRef<number | null>(null);
+  const hasLoggedProvocationRef = useRef(false);
+
+  useEffect(() => {
+    if (nodeData.isProvocation && nodeData.isLoading === false && provocationReadyTimeRef.current === null) {
+      provocationReadyTimeRef.current = Date.now();
+    }
+  }, [nodeData.isProvocation, nodeData.isLoading]);
   useEffect(() => {
     setEditText(nodeData.label);
   }, [nodeData.label]);
@@ -168,6 +180,19 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
   );
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
+      // TEL-04: Log first keystroke timing for provocation nodes
+      if (
+        nodeData.isProvocation &&
+        provocationReadyTimeRef.current &&
+        !hasLoggedProvocationRef.current
+      ) {
+        const timeToAnswer = (Date.now() - provocationReadyTimeRef.current) / 1000;
+        logTelemetryEvent('provocation_answered', nodeData.sessionId || '', {
+          time_to_answer_seconds: timeToAnswer,
+        });
+        hasLoggedProvocationRef.current = true;
+      }
+
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         handleSave();
@@ -176,7 +201,7 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
         setEditText(nodeData.label);
       }
     },
-    [handleSave, nodeData.label]
+    [handleSave, nodeData.label, nodeData.isProvocation, nodeData.sessionId]
   );
   const handleColorChange = useCallback(
     (color: string) => {

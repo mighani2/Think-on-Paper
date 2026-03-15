@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Node, Edge } from '@xyflow/react';
 import { prepareFullCanvasForAPI } from '../lib/subgraph';
-import { streamScan, ScanSuggestion } from '../lib/api';
+import { streamScan, ScanSuggestion, logTelemetryEvent } from '../lib/api';
 
 interface UseGhostScanParams {
   setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
@@ -10,6 +10,7 @@ interface UseGhostScanParams {
   advisorId: string;
   showToast: (msg: string) => void;
   onAISuccess?: () => void;
+  sessionId: string;
 }
 
 export function useGhostScan({
@@ -19,11 +20,13 @@ export function useGhostScan({
   advisorId,
   showToast,
   onAISuccess,
+  sessionId,
 }: UseGhostScanParams) {
   const [isScanning, setIsScanning] = useState(false);
 
   const handleAccept = useCallback(
     (edgeId: string) => {
+      logTelemetryEvent('ghost_edge_resolved', sessionId, { action_taken: 'accepted' });
       // Phase 1: trigger solidify animation
       setEdges((eds) =>
         eds.map((e) =>
@@ -51,11 +54,12 @@ export function useGhostScan({
         );
       }, 500);
     },
-    [setEdges]
+    [setEdges, sessionId]
   );
 
   const handleReject = useCallback(
     (edgeId: string) => {
+      logTelemetryEvent('ghost_edge_resolved', sessionId, { action_taken: 'rejected' });
       // Phase 1: trigger fade-out animation
       setEdges((eds) =>
         eds.map((e) =>
@@ -70,7 +74,7 @@ export function useGhostScan({
         setEdges((eds) => eds.filter((e) => e.id !== edgeId));
       }, 400);
     },
-    [setEdges]
+    [setEdges, sessionId]
   );
 
   const triggerScan = useCallback(() => {
@@ -91,6 +95,7 @@ export function useGhostScan({
       graph,
       advisorId,
       // onSuccess
+
       (suggestions: ScanSuggestion[]) => {
         const currentNodes = getNodes();
         const nodeIds = new Set(currentNodes.map((n) => n.id));
@@ -123,9 +128,10 @@ export function useGhostScan({
       (error: string) => {
         showToast(`Scan failed: ${error}`);
         setIsScanning(false);
-      }
+      },
+      sessionId
     );
-  }, [advisorId, setEdges, getNodes, getEdges, handleAccept, handleReject, showToast, onAISuccess]);
+  }, [advisorId, setEdges, getNodes, getEdges, handleAccept, handleReject, showToast, onAISuccess, sessionId]);
 
   return { isScanning, triggerScan };
 }

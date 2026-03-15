@@ -44,7 +44,7 @@ import { useToast } from './Toast';
 import { useAdvisorAI } from '../../hooks/useAdvisorAI';
 import { useGhostScan } from '../../hooks/useGhostScan';
 import { useProvocation } from '../../hooks/useProvocation';
-import { fetchAdvisors } from '../../lib/api';
+import { fetchAdvisors, logTelemetryEvent } from '../../lib/api';
 import { useUsage } from '../../hooks/useUsage';
 import { UpgradeModal } from './UpgradeModal';
 import { Advisor } from '../../types/advisor';
@@ -52,6 +52,7 @@ import { getAdvisorEmoji } from '../../lib/advisorEmojis';
 import { Zap } from 'lucide-react';
 
 export interface ThinkingBoardProps {
+  sessionId: string;
   initialData?: {
     nodes: Node[];
     edges: Edge[];
@@ -137,7 +138,7 @@ const defaultEdgeOptions = {
   ...getMarkers('forward')
 };
 const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(function ThinkingBoardInner(
-  { initialData, onCanvasChange },
+  { initialData, onCanvasChange, sessionId },
   ref
 ) {
   const [nodes, setNodes, rawOnNodesChange] = useNodesState(initialData?.nodes || []);
@@ -251,6 +252,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     advisorId: selectedAdvisor?.id || '',
     showToast: showToastOrUpgrade,
     onAISuccess: refreshUsage,
+    sessionId,
   });
 
   // Provocation hook
@@ -262,6 +264,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     advisorId: selectedAdvisor?.id || '',
     showToast: showToastOrUpgrade,
     onAISuccess: refreshUsage,
+    sessionId,
   });
 
   // Context menu state
@@ -333,10 +336,11 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
         },
       };
       setNodes((nds) => [...nds, newNode]);
+      logTelemetryEvent('advisor_node_dropped', sessionId, { persona_used: placementMode.name });
       setPlacementMode(null);
       setSelectedAdvisor(null);
     },
-    [placementMode, screenToFlowPosition, setNodes]
+    [placementMode, screenToFlowPosition, setNodes, sessionId]
   );
   const [guides, setGuides] = useState<GuideLine[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
