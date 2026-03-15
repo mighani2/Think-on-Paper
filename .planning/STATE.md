@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: completed
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-03-14T21:54:27.712Z"
+stopped_at: Completed 02-02-PLAN.md
+last_updated: "2026-03-15T10:01:06.727Z"
 last_activity: 2026-03-14 -- Completed plan 03-03 (ghost edges and provocation wiring)
 progress:
   total_phases: 5
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 88
 ---
 
@@ -52,6 +52,7 @@ Progress: [█████████░] 88%
 - Trend: stable
 
 *Updated after each plan completion*
+| Phase 02 P02 | 3min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Ghost edges use getBezierPath (simpler than CustomEdge bendable bezier) since they are static suggestions
 - [Phase 03]: Accept/reject buttons use same opacity-0 group-hover pattern as ThoughtNode delete button for consistency
 - [Phase 03]: Added --edge-color CSS variable so ghost-accept animation can transition to normal edge color
+- [Phase 02]: Sub-graph extraction filters advisor/question nodes -- only user content sent to LLM
+- [Phase 02]: Fan layout positions question nodes at -45/0/+45 degrees with 250px radius from advisor
 
 ### Pending Todos
 
@@ -90,6 +93,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-14T21:49:39.114Z
-Stopped at: Completed 03-03-PLAN.md
-Resume file: .planning/phases/03-ghost-edges-and-split-path-provocation/03-03-SUMMARY.md
+Last session: 2026-03-15T10:01:06.724Z
+Stopped at: Completed 02-02-PLAN.md
+Resume file: None

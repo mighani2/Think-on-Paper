@@ -24,10 +24,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Advisor Node
 
-- [ ] **ADV-01**: User can drag an Advisor avatar from the toolbar onto the canvas, creating a non-editable AdvisorNode
-- [ ] **ADV-02**: User can draw a standard edge from the AdvisorNode to an existing thought/group node to trigger AI analysis
-- [ ] **ADV-03**: System passes only the connected sub-graph (target node + its neighbors) to the LLM, not the full canvas
-- [ ] **ADV-04**: System generates 1-3 QuestionNodes that auto-attach via edges to the AdvisorNode
+- [x] **ADV-01**: User can drag an Advisor avatar from the toolbar onto the canvas, creating a non-editable AdvisorNode
+- [x] **ADV-02**: User can draw a standard edge from the AdvisorNode to an existing thought/group node to trigger AI analysis
+- [x] **ADV-03**: System passes only the connected sub-graph (target node + its neighbors) to the LLM, not the full canvas
+- [x] **ADV-04**: System generates 1-3 QuestionNodes that auto-attach via edges to the AdvisorNode
 - [x] **ADV-05**: QuestionNodes have a distinct visual style (border/color) distinguishing them from user-created thoughts
 
 ### Ghost Edges
@@ -111,10 +111,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | PERS-02 | Phase 2 | Complete |
 | PERS-03 | Phase 1 | Complete |
 | PERS-04 | Phase 1 | Complete |
-| ADV-01 | Phase 2 | Pending |
-| ADV-02 | Phase 2 | Pending |
-| ADV-03 | Phase 2 | Pending |
-| ADV-04 | Phase 2 | Pending |
+| ADV-01 | Phase 2 | Complete |
+| ADV-02 | Phase 2 | Complete |
+| ADV-03 | Phase 2 | Complete |
+| ADV-04 | Phase 2 | Complete |
 | ADV-05 | Phase 2 | Complete |
 | GHOST-01 | Phase 3 | Complete |
 | GHOST-02 | Phase 3 | Complete |
