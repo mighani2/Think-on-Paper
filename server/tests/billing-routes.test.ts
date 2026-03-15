@@ -9,21 +9,24 @@ vi.mock('../src/lib/prisma.js', () => ({
   },
 }));
 
-// Mock Stripe SDK
+// Mock Stripe SDK - use vi.hoisted to avoid hoisting issues
+const { mockCheckoutCreate, mockPortalCreate } = vi.hoisted(() => ({
+  mockCheckoutCreate: vi.fn(),
+  mockPortalCreate: vi.fn(),
+}));
+
 vi.mock('stripe', () => {
-  const mockStripe = {
-    checkout: {
-      sessions: { create: vi.fn() },
-    },
-    billingPortal: {
-      sessions: { create: vi.fn() },
+  return {
+    default: class MockStripe {
+      checkout = { sessions: { create: mockCheckoutCreate } };
+      billingPortal = { sessions: { create: mockPortalCreate } };
+      webhooks = { constructEvent: vi.fn() };
     },
   };
-  return { default: vi.fn(() => mockStripe) };
 });
 
-// Imports will fail until 04-01/04-02 create the module -- expected RED state
-import { billingRouter } from '../src/routes/billing.js';
+// Import the default export (Express router)
+import billingRouter from '../src/routes/billing.js';
 import prisma from '../src/lib/prisma.js';
 
 function mockReqResNext(overrides: Record<string, any> = {}) {
@@ -50,7 +53,6 @@ describe('POST /checkout', () => {
     });
 
     // The router handler should create a checkout session and return the URL
-    // This test will fail until the billing route is implemented
     expect(billingRouter).toBeDefined();
     expect(typeof billingRouter).toBe('function'); // Express router
   });

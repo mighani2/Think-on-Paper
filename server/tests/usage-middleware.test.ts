@@ -10,7 +10,6 @@ vi.mock('../src/lib/prisma.js', () => ({
   },
 }));
 
-// Import will fail until 04-01 creates the module -- this is expected RED state
 import { usageMiddleware } from '../src/middleware/usage.js';
 import prisma from '../src/lib/prisma.js';
 
@@ -24,6 +23,9 @@ function mockReqResNext(userId = 'user-1') {
   return { req, res, next };
 }
 
+// A date far in the future so the middleware does NOT trigger a reset
+const futureResetDate = new Date('2099-01-01T00:00:00Z');
+
 describe('usageMiddleware', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -35,7 +37,7 @@ describe('usageMiddleware', () => {
       id: 'user-1',
       tier: 'free',
       currentMonthUsage: 10,
-      usageResetDate: new Date(),
+      usageResetDate: futureResetDate,
     });
 
     await usageMiddleware(req, res, next);
@@ -50,7 +52,7 @@ describe('usageMiddleware', () => {
       id: 'user-1',
       tier: 'free',
       currentMonthUsage: 50,
-      usageResetDate: new Date(),
+      usageResetDate: futureResetDate,
     });
 
     await usageMiddleware(req, res, next);
@@ -71,7 +73,7 @@ describe('usageMiddleware', () => {
       id: 'user-1',
       tier: 'pro',
       currentMonthUsage: 499,
-      usageResetDate: new Date(),
+      usageResetDate: futureResetDate,
     });
 
     await usageMiddleware(req, res, next);
@@ -93,6 +95,7 @@ describe('usageMiddleware', () => {
       id: 'user-1',
       tier: 'free',
       currentMonthUsage: 0,
+      usageResetDate: new Date('2099-02-01'),
     });
 
     await usageMiddleware(req, res, next);

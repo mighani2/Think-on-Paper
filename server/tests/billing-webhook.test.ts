@@ -5,23 +5,25 @@ vi.mock('../src/lib/prisma.js', () => ({
   default: {
     user: {
       update: vi.fn(),
-      findFirst: vi.fn(),
     },
   },
 }));
 
-// Mock Stripe SDK
-const mockConstructEvent = vi.fn();
+// Mock Stripe SDK - use vi.hoisted to avoid hoisting issues
+const { mockConstructEvent } = vi.hoisted(() => ({
+  mockConstructEvent: vi.fn(),
+}));
+
 vi.mock('stripe', () => {
-  const mockStripe = {
-    webhooks: {
-      constructEvent: mockConstructEvent,
+  return {
+    default: class MockStripe {
+      checkout = { sessions: { create: vi.fn() } };
+      billingPortal = { sessions: { create: vi.fn() } };
+      webhooks = { constructEvent: mockConstructEvent };
     },
   };
-  return { default: vi.fn(() => mockStripe) };
 });
 
-// Import will fail until 04-01/04-02 create the module -- expected RED state
 import { webhookHandler } from '../src/routes/billing.js';
 import prisma from '../src/lib/prisma.js';
 
@@ -76,12 +78,12 @@ describe('webhook handler', () => {
         },
       },
     });
-    (prisma.user.findFirst as any).mockResolvedValue({ id: 'user-1' });
 
     await webhookHandler(req, res);
 
     expect(prisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
+        where: { stripeCustomerId: 'cus_123' },
         data: expect.objectContaining({
           tier: 'free',
           subscriptionStatus: 'cancelled',
@@ -100,12 +102,12 @@ describe('webhook handler', () => {
         },
       },
     });
-    (prisma.user.findFirst as any).mockResolvedValue({ id: 'user-1' });
 
     await webhookHandler(req, res);
 
     expect(prisma.user.update).toHaveBeenCalledWith(
       expect.objectContaining({
+        where: { stripeCustomerId: 'cus_123' },
         data: expect.objectContaining({
           tier: 'free',
           subscriptionStatus: 'past_due',
