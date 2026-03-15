@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { PlusIcon, TrashIcon, Loader2Icon, LogOutIcon } from 'lucide-react';
+import { PlusIcon, TrashIcon, Loader2Icon, LogOutIcon, CreditCardIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import * as api from '../lib/api';
 
@@ -24,12 +24,17 @@ export function SessionListPage({ onOpenSession, onBackToHome }: SessionListPage
   const [sessions, setSessions] = useState<api.SessionMeta[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [tier, setTier] = useState<string | null>(null);
 
   useEffect(() => {
     api.listSessions()
       .then(({ sessions }) => setSessions(sessions))
       .catch(console.error)
       .finally(() => setLoading(false));
+
+    api.getUsage()
+      .then((data) => setTier(data.tier))
+      .catch(console.error);
   }, []);
 
   const handleCreate = async () => {
@@ -60,6 +65,15 @@ export function SessionListPage({ onOpenSession, onBackToHome }: SessionListPage
     onBackToHome();
   };
 
+  const handleManageSubscription = async () => {
+    try {
+      const { url } = await api.createPortalSession();
+      window.location.href = url;
+    } catch (err) {
+      console.error('Portal error:', err);
+    }
+  };
+
   const themeBadgeColor: Record<string, string> = {
     neuron: 'bg-purple-100 text-purple-700',
     clean: 'bg-blue-100 text-blue-700',
@@ -71,6 +85,15 @@ export function SessionListPage({ onOpenSession, onBackToHome }: SessionListPage
         <div className="font-semibold tracking-tight text-lg">Think on Paper</div>
         <div className="flex items-center gap-4">
           <span className="text-sm text-muted-foreground">{user?.name || user?.email}</span>
+          {tier === 'pro' && (
+            <button
+              onClick={handleManageSubscription}
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <CreditCardIcon className="w-4 h-4" />
+              Manage Subscription
+            </button>
+          )}
           <button
             onClick={handleLogout}
             className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"

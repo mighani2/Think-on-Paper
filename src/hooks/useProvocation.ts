@@ -10,6 +10,7 @@ interface UseProvocationParams {
   getEdges: () => Edge[];
   advisorId: string;
   showToast: (msg: string) => void;
+  onAISuccess?: () => void;
 }
 
 export function useProvocation({
@@ -19,6 +20,7 @@ export function useProvocation({
   getEdges,
   advisorId,
   showToast,
+  onAISuccess,
 }: UseProvocationParams) {
   const getProvocationCount = useCallback(
     (nodeId: string): number => {
@@ -130,6 +132,7 @@ export function useProvocation({
                 : n
             )
           );
+          onAISuccess?.();
         },
         // onError
         (error: string) => {
@@ -140,7 +143,7 @@ export function useProvocation({
         }
       );
     },
-    [advisorId, setNodes, setEdges, getNodes, getEdges, getProvocationCount, showToast]
+    [advisorId, setNodes, setEdges, getNodes, getEdges, getProvocationCount, showToast, onAISuccess]
   );
 
   return { triggerProvoke, getProvocationCount };

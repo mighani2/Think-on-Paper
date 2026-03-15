@@ -61,6 +61,7 @@ interface UseAdvisorAIParams {
   getNodes: () => Node[];
   getEdges: () => Edge[];
   showToast: (message: string) => void;
+  onAISuccess?: () => void;
 }
 
 export function useAdvisorAI({
@@ -69,6 +70,7 @@ export function useAdvisorAI({
   getNodes,
   getEdges,
   showToast,
+  onAISuccess,
 }: UseAdvisorAIParams) {
   const loadingAdvisors = useRef<Set<string>>(new Set());
 
@@ -196,6 +198,7 @@ export function useAdvisorAI({
           );
 
           loadingAdvisors.current.delete(advisorNode.id);
+          onAISuccess?.();
         },
         // onError
         (error: string) => {
@@ -220,7 +223,7 @@ export function useAdvisorAI({
         }
       );
     },
-    [setNodes, setEdges, getNodes, getEdges, showToast]
+    [setNodes, setEdges, getNodes, getEdges, showToast, onAISuccess]
   );
 
   const handleReask = useCallback(

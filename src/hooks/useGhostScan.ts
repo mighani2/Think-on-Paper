@@ -9,6 +9,7 @@ interface UseGhostScanParams {
   getEdges: () => Edge[];
   advisorId: string;
   showToast: (msg: string) => void;
+  onAISuccess?: () => void;
 }
 
 export function useGhostScan({
@@ -17,6 +18,7 @@ export function useGhostScan({
   getEdges,
   advisorId,
   showToast,
+  onAISuccess,
 }: UseGhostScanParams) {
   const [isScanning, setIsScanning] = useState(false);
 
@@ -111,6 +113,7 @@ export function useGhostScan({
 
         setEdges((eds) => [...eds, ...newGhostEdges]);
         setIsScanning(false);
+        onAISuccess?.();
 
         if (newGhostEdges.length === 0) {
           showToast('No new connections suggested');
@@ -122,7 +125,7 @@ export function useGhostScan({
         setIsScanning(false);
       }
     );
-  }, [advisorId, setEdges, getNodes, getEdges, handleAccept, handleReject, showToast]);
+  }, [advisorId, setEdges, getNodes, getEdges, handleAccept, handleReject, showToast, onAISuccess]);
 
   return { isScanning, triggerScan };
 }

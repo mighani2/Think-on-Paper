@@ -45,6 +45,8 @@ import { useAdvisorAI } from '../../hooks/useAdvisorAI';
 import { useGhostScan } from '../../hooks/useGhostScan';
 import { useProvocation } from '../../hooks/useProvocation';
 import { fetchAdvisors } from '../../lib/api';
+import { useUsage } from '../../hooks/useUsage';
+import { UpgradeModal } from './UpgradeModal';
 import { Advisor } from '../../types/advisor';
 import { getAdvisorEmoji } from '../../lib/advisorEmojis';
 import { Zap } from 'lucide-react';
@@ -208,13 +210,37 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
   // Toast notifications
   const { showToast, toastElement } = useToast();
 
+  // Usage and billing
+  const { usage, refresh: refreshUsage, showUpgradeModal, setShowUpgradeModal, checkoutSuccess } = useUsage();
+
+  // Show welcome toast after successful checkout redirect
+  useEffect(() => {
+    if (checkoutSuccess) {
+      showToast('Welcome to Pro! You now have 500 AI calls/month.');
+      refreshUsage();
+    }
+  }, [checkoutSuccess]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Intercept "Usage limit reached" errors to show upgrade modal instead of error toast
+  const showToastOrUpgrade = useCallback(
+    (message: string) => {
+      if (message.includes('Usage limit reached')) {
+        setShowUpgradeModal(true);
+        return;
+      }
+      showToast(message);
+    },
+    [showToast, setShowUpgradeModal]
+  );
+
   // AI interaction hook
   const { triggerAdvisorAI, handleReask } = useAdvisorAI({
     setNodes,
     setEdges,
     getNodes,
     getEdges,
-    showToast,
+    showToast: showToastOrUpgrade,
+    onAISuccess: refreshUsage,
   });
 
   // Ghost scan hook
@@ -223,7 +249,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     getNodes,
     getEdges,
     advisorId: selectedAdvisor?.id || '',
-    showToast,
+    showToast: showToastOrUpgrade,
+    onAISuccess: refreshUsage,
   });
 
   // Provocation hook
@@ -233,7 +260,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     getNodes,
     getEdges,
     advisorId: selectedAdvisor?.id || '',
-    showToast,
+    showToast: showToastOrUpgrade,
+    onAISuccess: refreshUsage,
   });
 
   // Context menu state
@@ -734,7 +762,9 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           onAdvisorSelect={handleAdvisorSelect}
           onAdvisorCancel={handleAdvisorCancel}
           onScan={triggerScan}
-          isScanning={isScanning} />
+          isScanning={isScanning}
+          usage={usage}
+          onUpgradeClick={() => setShowUpgradeModal(true)} />
 
 
         <ReactFlow
@@ -800,6 +830,14 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
 
         }
         {toastElement}
+
+        {/* Upgrade modal */}
+        <UpgradeModal
+          open={showUpgradeModal}
+          onDismiss={() => setShowUpgradeModal(false)}
+          used={usage?.used ?? 0}
+          limit={usage?.limit ?? 0}
+        />
 
         {/* Scan overlay */}
         <ScanOverlay isVisible={isScanning} />

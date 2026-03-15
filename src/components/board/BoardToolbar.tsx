@@ -11,6 +11,7 @@ import {
 'lucide-react';
 import { BoardTheme } from '../../hooks/useBoardTheme';
 import { AdvisorDropdown } from './AdvisorDropdown';
+import { UsageCounter } from './UsageCounter';
 import { Advisor } from '../../types/advisor';
 
 interface BoardToolbarProps {
@@ -30,6 +31,8 @@ interface BoardToolbarProps {
   onAdvisorCancel: () => void;
   onScan: () => void;
   isScanning: boolean;
+  usage: { used: number; limit: number; tier: string } | null;
+  onUpgradeClick: () => void;
 }
 export function BoardToolbar({
   onAddNode,
@@ -48,6 +51,8 @@ export function BoardToolbar({
   onAdvisorCancel,
   onScan,
   isScanning,
+  usage,
+  onUpgradeClick,
 }: BoardToolbarProps) {
   const handleClear = () => {
     if (
@@ -129,6 +134,18 @@ export function BoardToolbar({
         className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isScanning ? 'opacity-50 pointer-events-none' : ''} bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground`}>
         <Sparkles className={`w-4 h-4 ${isScanning ? 'animate-pulse' : ''}`} />
       </button>
+
+      {usage && (
+        <>
+          <div className="w-px h-6 bg-border mx-1" />
+          <UsageCounter
+            used={usage.used}
+            limit={usage.limit}
+            tier={usage.tier}
+            onUpgradeClick={onUpgradeClick}
+          />
+        </>
+      )}
 
       <div className="w-px h-6 bg-border mx-1" />
 
