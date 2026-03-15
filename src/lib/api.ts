@@ -116,6 +116,19 @@ export async function deleteSession(id: string): Promise<{ success: boolean }> {
   return request(`/sessions/${id}`, { method: 'DELETE' });
 }
 
+// Billing
+export async function getUsage(): Promise<{ used: number; limit: number; tier: string }> {
+  return request('/billing/usage');
+}
+
+export async function createCheckoutSession(): Promise<{ url: string }> {
+  return request('/billing/checkout', { method: 'POST' });
+}
+
+export async function createPortalSession(): Promise<{ url: string }> {
+  return request('/billing/portal', { method: 'POST' });
+}
+
 // Advisors
 import type { Advisor } from '../types/advisor';
 
