@@ -96,11 +96,12 @@ Plans:
   2. Every ghost edge accept/reject action logs an event with the action taken, enabling measurement of suggestion quality over time
   3. Every advisor node drop and every provocation answer logs an event with the relevant metadata (persona used, time to answer)
   4. Telemetry events are queryable in the database for basic analytics (e.g., "what % of ghost edges are accepted?")
-**Plans:** 1/2 plans executed
+**Plans:** 3 plans
 
 Plans:
 - [ ] 05-01-PLAN.md — Backend telemetry infrastructure: Prisma model, graphDistance utility, telemetry route, TEL-01 server-side instrumentation, SQL queries
 - [ ] 05-02-PLAN.md — Frontend telemetry (TEL-02/03/04), sessionId threading, dead code cleanup, tsc/lint polish, smoke test checklist
+- [ ] 05-03-PLAN.md — Gap closure: fix TypeScript build errors (unused imports, type mismatch) and SQL query metadata key mismatch
 
 ## Progress
 
@@ -113,4 +114,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. Personas and Advisor Node | 2/2 | Complete   | 2026-03-15 |
 | 3. Ghost Edges and Split-Path Provocation | 3/3 | Complete   | 2026-03-14 |
 | 4. Subscription Billing | 3/3 | Complete   | 2026-03-15 |
-| 5. Telemetry and Polish | 1/2 | In Progress|  |
+| 5. Telemetry and Polish | 2/3 | In Progress|  |
