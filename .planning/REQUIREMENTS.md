@@ -48,12 +48,12 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Billing
 
-- [ ] **BILL-01**: System tracks AI call count per user per calendar month in the database
-- [ ] **BILL-02**: Free tier users are limited to 50 AI calls/month; Pro tier users get 500 AI calls/month
-- [ ] **BILL-03**: User can upgrade to Pro via Stripe Checkout (hosted payment page)
-- [ ] **BILL-04**: User can manage subscription (cancel, update payment) via Stripe Customer Portal
-- [ ] **BILL-05**: Stripe webhooks update local subscription status in real-time
-- [ ] **BILL-06**: User can see remaining AI calls for the current month in the UI
+- [x] **BILL-01**: System tracks AI call count per user per calendar month in the database
+- [x] **BILL-02**: Free tier users are limited to 50 AI calls/month; Pro tier users get 500 AI calls/month
+- [x] **BILL-03**: User can upgrade to Pro via Stripe Checkout (hosted payment page)
+- [x] **BILL-04**: User can manage subscription (cancel, update payment) via Stripe Customer Portal
+- [x] **BILL-05**: Stripe webhooks update local subscription status in real-time
+- [x] **BILL-06**: User can see remaining AI calls for the current month in the UI
 
 ### Telemetry
 
@@ -126,12 +126,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SPLIT-02 | Phase 3 | Complete |
 | SPLIT-03 | Phase 3 | Complete |
 | SPLIT-04 | Phase 3 | Complete |
-| BILL-01 | Phase 4 | Pending |
-| BILL-02 | Phase 4 | Pending |
-| BILL-03 | Phase 4 | Pending |
-| BILL-04 | Phase 4 | Pending |
-| BILL-05 | Phase 4 | Pending |
-| BILL-06 | Phase 4 | Pending |
+| BILL-01 | Phase 4 | Complete |
+| BILL-02 | Phase 4 | Complete |
+| BILL-03 | Phase 4 | Complete |
+| BILL-04 | Phase 4 | Complete |
+| BILL-05 | Phase 4 | Complete |
+| BILL-06 | Phase 4 | Complete |
 | TEL-01 | Phase 5 | Pending |
 | TEL-02 | Phase 5 | Pending |
 | TEL-03 | Phase 5 | Pending |
