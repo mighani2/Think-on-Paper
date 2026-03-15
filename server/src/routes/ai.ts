@@ -5,6 +5,7 @@ import { AuthRequest } from '../middleware/auth.js';
 import { streamChatCompletion, DEFAULT_MODEL } from '../lib/openrouter.js';
 import { serializeGraphToString } from '../lib/graphSerializer.js';
 import { buildSocraticMessages, buildScanMessages, buildProvocationMessages } from '../lib/prompts.js';
+import { computeGraphDistance } from '../lib/graphDistance.js';
 
 const router = Router();
 
@@ -226,6 +227,21 @@ router.post('/scan', async (req: AuthRequest, res: Response) => {
         where: { id: req.userId },
         data: { currentMonthUsage: { increment: 1 } },
       });
+
+      // TEL-01: Log telemetry for each ghost edge suggestion (fire-and-forget)
+      for (const suggestion of suggestions) {
+        const distance = computeGraphDistance(graph.nodes, graph.edges, suggestion.source, suggestion.target);
+        prisma.telemetryEvent.create({
+          data: {
+            eventType: 'ghost_edge_generated',
+            personaUsed: advisor.name,
+            sessionId: req.body.sessionId || 'unknown',
+            userId: req.userId!,
+            metadata: { distance_between_nodes: distance, label: suggestion.label },
+          },
+        }).catch(() => {}); // fire-and-forget, silent failure
+      }
+
       res.json({ suggestions });
     } catch {
       res.json({ suggestions: [], error: 'Could not parse AI response' });
