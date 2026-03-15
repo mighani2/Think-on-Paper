@@ -6,12 +6,12 @@
 -- 1. Ghost edge acceptance rate
 --    Counts accepted vs rejected from ghost_edge_resolved events
 SELECT
-  metadata->>'outcome' AS outcome,
+  metadata->>'action_taken' AS action_taken,
   COUNT(*) AS count,
   ROUND(COUNT(*)::numeric / SUM(COUNT(*)) OVER () * 100, 1) AS percentage
 FROM telemetry_events
 WHERE event_type = 'ghost_edge_resolved'
-GROUP BY metadata->>'outcome';
+GROUP BY metadata->>'action_taken';
 
 -- 2. Average provocation response time (seconds)
 SELECT
