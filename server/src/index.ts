@@ -5,6 +5,7 @@ import authRoutes from './routes/auth.js';
 import sessionRoutes from './routes/sessions.js';
 import aiRoutes from './routes/ai.js';
 import billingRoutes, { webhookHandler } from './routes/billing.js';
+import telemetryRoutes from './routes/telemetry.js';
 import { authMiddleware } from './middleware/auth.js';
 import { usageMiddleware } from './middleware/usage.js';
 
@@ -23,6 +24,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/ai', authMiddleware, usageMiddleware, aiRoutes);
 app.use('/api/billing', billingRoutes);
+app.use('/api/telemetry', authMiddleware, telemetryRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });

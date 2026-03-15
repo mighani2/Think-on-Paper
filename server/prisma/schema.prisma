@@ -21,6 +21,7 @@ model User {
   updatedAt          DateTime  @updatedAt
   sessions           Session[]
   advisors           Advisor[]
+  telemetryEvents    TelemetryEvent[]
 }
 
 model Session {
@@ -38,6 +39,7 @@ model Session {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  telemetryEvents TelemetryEvent[]
 }
 
 model Advisor {
@@ -53,4 +55,23 @@ model Advisor {
 
   @@unique([name, creatorId])
   @@map("advisors")
+}
+
+model TelemetryEvent {
+  id          String   @id @default(cuid())
+  eventType   String   @map("event_type")
+  personaUsed String?  @map("persona_used")
+  sessionId   String   @map("session_id")
+  userId      String   @map("user_id")
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eventType])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("telemetry_events")
 }
