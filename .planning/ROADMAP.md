@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Personas and Advisor Node** - Persona selector, default advisors, drag-to-canvas advisor node, question node generation (completed 2026-03-15)
 - [x] **Phase 3: Ghost Edges and Split-Path Provocation** - Full-canvas scan for missing connections, right-click provocation on stuck nodes (completed 2026-03-14)
 - [x] **Phase 4: Subscription Billing** - Stripe checkout, customer portal, webhook handling, usage metering with tier enforcement (completed 2026-03-15)
-- [ ] **Phase 5: Telemetry and Polish** - Event instrumentation across all AI interactions for quality feedback loops
+- [x] **Phase 5: Telemetry and Polish** - Event instrumentation across all AI interactions for quality feedback loops (completed 2026-03-15)
 
 ## Phase Details
 
@@ -96,7 +96,7 @@ Plans:
   2. Every ghost edge accept/reject action logs an event with the action taken, enabling measurement of suggestion quality over time
   3. Every advisor node drop and every provocation answer logs an event with the relevant metadata (persona used, time to answer)
   4. Telemetry events are queryable in the database for basic analytics (e.g., "what % of ghost edges are accepted?")
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
 - [ ] 05-01-PLAN.md — Backend telemetry infrastructure: Prisma model, graphDistance utility, telemetry route, TEL-01 server-side instrumentation, SQL queries
@@ -114,4 +114,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. Personas and Advisor Node | 2/2 | Complete   | 2026-03-15 |
 | 3. Ghost Edges and Split-Path Provocation | 3/3 | Complete   | 2026-03-14 |
 | 4. Subscription Billing | 3/3 | Complete   | 2026-03-15 |
-| 5. Telemetry and Polish | 2/3 | In Progress|  |
+| 5. Telemetry and Polish | 3/3 | Complete   | 2026-03-15 |
