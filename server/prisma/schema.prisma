@@ -8,14 +8,19 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  password  String
-  name      String?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  sessions  Session[]
-  advisors  Advisor[]
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  password           String
+  name               String?
+  tier               String    @default("free")
+  stripeCustomerId   String?   @unique @map("stripe_customer_id")
+  subscriptionStatus String?   @map("subscription_status")
+  currentMonthUsage  Int       @default(0) @map("current_month_usage")
+  usageResetDate     DateTime? @map("usage_reset_date")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  sessions           Session[]
+  advisors           Advisor[]
 }
 
 model Session {
