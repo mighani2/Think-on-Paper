@@ -80,7 +80,7 @@ Plans:
   3. User can click "Upgrade to Pro" and complete payment through Stripe Checkout, after which their limit increases to 500 calls/month
   4. Pro user can access Stripe Customer Portal to cancel subscription or update payment method, and cancellation downgrades them to free tier
   5. Stripe webhook events (subscription created, cancelled, payment failed) update the user's local subscription status in real-time
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 Plans:
 - [ ] 04-00-PLAN.md — Wave 0 test stubs: failing tests for all BILL requirements (usage middleware, billing routes, webhooks)
@@ -111,5 +111,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Backend AI Foundation | 3/3 | Complete   | 2026-03-14 |
 | 2. Personas and Advisor Node | 2/2 | Complete   | 2026-03-15 |
 | 3. Ghost Edges and Split-Path Provocation | 3/3 | Complete   | 2026-03-14 |
-| 4. Subscription Billing | 1/3 | In Progress|  |
+| 4. Subscription Billing | 2/3 | In Progress|  |
 | 5. Telemetry and Polish | 0/1 | Not started | - |

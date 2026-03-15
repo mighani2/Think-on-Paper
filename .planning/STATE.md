@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-00-PLAN.md
-last_updated: "2026-03-15T14:05:28.443Z"
-last_activity: 2026-03-15 -- Completed plan 04-00 (billing test stubs)
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-03-15T14:07:00Z"
+last_activity: 2026-03-15 -- Completed plan 04-01 (billing backend infrastructure)
 progress:
   total_phases: 5
   completed_phases: 3
   total_plans: 11
-  completed_plans: 9
-  percent: 82
+  completed_plans: 10
+  percent: 91
 ---
 
 # Project State
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-14)
 
 **Core value:** The AI preserves cognitive ownership -- it asks, it doesn't answer. Every interaction forces the user to think, type, and decide.
-**Current focus:** Phase 4 in progress. Billing test stubs complete, implementation next.
+**Current focus:** Phase 4 in progress. Billing backend complete, frontend integration next.
 
 ## Current Position
 
 Phase: 4 of 5 (Subscription Billing) -- IN PROGRESS
-Plan: 1 of 3 in current phase (04-00 complete)
+Plan: 2 of 3 in current phase (04-00, 04-01 complete)
 Status: Executing Phase 4
-Last activity: 2026-03-15 -- Completed plan 04-00 (billing test stubs)
+Last activity: 2026-03-15 -- Completed plan 04-01 (billing backend infrastructure)
 
-Progress: [████████░░] 82%
+Progress: [█████████░] 91%
 
 ## Performance Metrics
 
@@ -54,6 +54,7 @@ Progress: [████████░░] 82%
 *Updated after each plan completion*
 | Phase 02 P02 | 3min | 3 tasks | 5 files |
 | Phase 04 P00 | 2min | 1 tasks | 3 files |
+| Phase 04 P01 | 4min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,9 @@ Recent decisions affecting current work:
 - [04-00]: Used mock req/res/next pattern (no supertest) consistent with existing server test patterns
 - [04-00]: Tests import from not-yet-created modules to produce RED state via import errors
 - [Phase 04]: Used mock req/res/next pattern (no supertest) consistent with existing server test patterns
+- [04-01]: Webhook route registered before express.json() for raw body access
+- [04-01]: Usage middleware only checks quota, does not increment (Plan 02 handles increment)
+- [04-01]: Duplicate authMiddleware on AI routes accepted as harmless; Plan 02 will clean up
 
 ### Pending Todos
 
@@ -97,6 +101,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-15T14:05:24.504Z
-Stopped at: Completed 04-00-PLAN.md
-Resume file: None
+Last session: 2026-03-15T14:07:00Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: .planning/phases/04-subscription-billing/04-01-SUMMARY.md
