@@ -143,7 +143,7 @@ export function logTelemetryEvent(
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: JSON.stringify({ eventType, sessionId, metadata }),
-  }).catch(() => {}); // fire-and-forget
+  }).catch(() => { /* fire-and-forget */ });
 }
 
 // Advisors
