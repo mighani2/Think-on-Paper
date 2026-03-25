@@ -446,7 +446,7 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
       {/* Selected tools: color picker + notes toggle */}
       {selected &&
       <div
-        className={`absolute top-full left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200 ${isNeuron ? 'mt-4' : 'mt-3'}`}>
+        className={`absolute top-full left-1/2 -translate-x-1/2 z-[1000] flex flex-col items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200 ${isNeuron ? 'mt-4' : 'mt-3'}`}>
 
           <div
           className={`border shadow-${isNeuron ? 'lg' : 'md'} p-1.5 flex gap-1.5 items-center ${isNeuron ? 'bg-card/90 backdrop-blur-sm border-border/50 rounded-full' : 'bg-card border-border rounded-full'}`}>
@@ -465,13 +465,14 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
             <div className="w-px h-4 bg-border mx-0.5" />
             <button
             onClick={() => setShowNotes(!showNotes)}
-            className={`w-6 h-6 rounded-full flex items-center justify-center transition-colors ${showNotes || hasNotes ? 'bg-amber-100 text-amber-700' : `text-muted-foreground hover:bg-accent${isNeuron ? '/50' : ''}`}`}
+            className={`relative px-2.5 py-1 rounded-full flex items-center gap-1.5 transition-colors text-xs font-medium ${showNotes || hasNotes ? 'bg-amber-100 text-amber-700' : `text-muted-foreground hover:bg-accent${isNeuron ? '/50' : ''}`}`}
             title={showNotes ? 'Hide notes' : 'Add notes'}>
 
               <StickyNoteIcon className="w-3.5 h-3.5" />
+              <span>{hasNotes ? 'Notes' : '+ Note'}</span>
               {hasNotes && !showNotes &&
             <span
-              className={`absolute -top-0.5 -right-0.5 w-2 h-2 bg-amber-400 rounded-full ${isNeuron ? 'animate-pulse' : ''}`} />
+              className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-amber-400 rounded-full border border-white ${isNeuron ? 'animate-pulse' : ''}`} />
 
             }
             </button>

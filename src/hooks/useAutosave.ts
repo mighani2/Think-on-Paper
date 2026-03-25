@@ -50,12 +50,40 @@ export function useAutosave({ sessionId, debounceMs = 3000 }: UseAutosaveOptions
     await doSave();
   }, [doSave]);
 
-  // Cleanup timer on unmount
+  // Flush pending save on page unload / visibility change / unmount
   useEffect(() => {
+    const flush = () => {
+      if (!sessionId || !pendingData.current) return;
+      const data = pendingData.current;
+      pendingData.current = null;
+      // Use sendBeacon for reliability during unload
+      const token = localStorage.getItem('token') || '';
+      const blob = new Blob(
+        [JSON.stringify(data)],
+        { type: 'application/json' }
+      );
+      navigator.sendBeacon(
+        `/api/sessions/${sessionId}?token=${encodeURIComponent(token)}`,
+        blob
+      );
+    };
+
+    const handleBeforeUnload = () => flush();
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') flush();
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      // Also flush on unmount (navigation away)
+      flush();
     };
-  }, []);
+  }, [sessionId]);
 
   return { isSaving, lastSaved, scheduleAutosave, saveNow };
 }

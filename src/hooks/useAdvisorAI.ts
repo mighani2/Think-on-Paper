@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { Node, Edge } from '@xyflow/react';
-import { extractSubgraph, prepareSubgraphForAPI } from '../lib/subgraph';
+import { extractSubgraph, extractGroupSubgraph, prepareSubgraphForAPI } from '../lib/subgraph';
 import { streamAsk } from '../lib/api';
 
 /**
@@ -90,11 +90,10 @@ export function useAdvisorAI({
       );
 
       // Extract sub-graph for focused context
-      const { nodes: subNodes, edges: subEdges } = extractSubgraph(
-        targetNode.id,
-        getNodes(),
-        getEdges()
-      );
+      // Groups → all children + their connections; Thoughts → 1-hop neighborhood
+      const { nodes: subNodes, edges: subEdges } = targetNode.type === 'group'
+        ? extractGroupSubgraph(targetNode.id, getNodes(), getEdges())
+        : extractSubgraph(targetNode.id, getNodes(), getEdges());
       const graph = prepareSubgraphForAPI(subNodes, subEdges);
 
       // Count existing question nodes for this advisor to calculate offset

@@ -134,6 +134,7 @@ const defaultEdgeOptions = {
     direction: 'forward',
     thickness: 2
   },
+  zIndex: 1,
   ...getMarkers('forward')
 };
 const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(function ThinkingBoardInner(
@@ -350,10 +351,26 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
   const lastSnapRef = useRef<{ nodeId: string; x: number | null; y: number | null }>({ nodeId: '', x: null, y: null });
   const onConnect: OnConnect = useCallback(
     (connection: Connection) => {
+      const currentNodes = getNodes();
+      const sourceNode = currentNodes.find((n) => n.id === connection.source);
+      const targetNode = currentNodes.find((n) => n.id === connection.target);
+
+      // Normalize: if advisor ended up as target, swap so advisor is always source
+      let finalConnection = connection;
+      if (targetNode?.type === 'advisor' && sourceNode?.type !== 'advisor') {
+        finalConnection = {
+          ...connection,
+          source: connection.target,
+          sourceHandle: connection.targetHandle,
+          target: connection.source,
+          targetHandle: connection.sourceHandle,
+        };
+      }
+
       setEdges((eds) =>
       addEdge(
         {
-          ...connection,
+          ...finalConnection,
           type: 'custom',
           data: {
             label: '',
@@ -362,6 +379,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
             orderNumber: edgeCounterRef.current++,
             showOrder: showOrderRef.current
           },
+          zIndex: 1,
           ...getMarkers('forward')
         },
         eds
@@ -369,12 +387,11 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
       );
 
       // Check if this is an advisor -> thought/group connection to trigger AI
-      const currentNodes = getNodes();
-      const sourceNode = currentNodes.find((n) => n.id === connection.source);
-      if (sourceNode?.type === 'advisor') {
-        const targetNode = currentNodes.find((n) => n.id === connection.target);
-        if (targetNode && (targetNode.type === 'thought' || targetNode.type === 'group')) {
-          triggerAdvisorAI(sourceNode, targetNode);
+      const advisorNode = currentNodes.find((n) => n.id === finalConnection.source);
+      if (advisorNode?.type === 'advisor') {
+        const thoughtNode = currentNodes.find((n) => n.id === finalConnection.target);
+        if (thoughtNode && (thoughtNode.type === 'thought' || thoughtNode.type === 'group')) {
+          triggerAdvisorAI(advisorNode, thoughtNode);
         }
       }
     },
@@ -465,15 +482,37 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
       duration: 300
     });
   }, [fitView]);
+  const prevSelectedNodeRef = useRef<string | null>(null);
   const onSelectionChange = useCallback(
-    ({ edges }: OnSelectionChangeParams) => {
+    ({ nodes: selectedNodes, edges }: OnSelectionChangeParams) => {
       if (edges.length === 1) {
         setSelectedEdgeId(edges[0].id);
       } else {
         setSelectedEdgeId(null);
       }
+
+      // Elevate selected thought node so its panels render above siblings
+      const selectedThought = selectedNodes.find((n) => n.type === 'thought');
+      const prevId = prevSelectedNodeRef.current;
+      const newId = selectedThought?.id || null;
+
+      if (prevId !== newId) {
+        setNodes((nds) =>
+          nds.map((n) => {
+            if (n.id === prevId && n.type === 'thought') {
+              // Restore: child nodes keep zIndex 1, top-level get undefined
+              return { ...n, zIndex: n.parentId ? 1 : undefined };
+            }
+            if (n.id === newId && n.type === 'thought') {
+              return { ...n, zIndex: 1000 };
+            }
+            return n;
+          })
+        );
+        prevSelectedNodeRef.current = newId;
+      }
     },
-    []
+    [setNodes]
   );
   const handleUpdateEdge = useCallback(
     (id: string, newData: Partial<CustomEdgeData>) => {
@@ -803,6 +842,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           deleteKeyCode={['Backspace', 'Delete']}
           multiSelectionKeyCode="Shift"
           zoomOnDoubleClick={false}
+          elevateNodesOnSelect={false}
+          elevateEdgesOnSelect={false}
           snapToGrid={false}
           className={`thinking-board ${placementMode ? 'cursor-crosshair' : ''}`}
           proOptions={{

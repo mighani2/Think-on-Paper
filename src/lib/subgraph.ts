@@ -52,6 +52,52 @@ export function prepareSubgraphForAPI(nodes: Node[], edges: Edge[]) {
 }
 
 /**
+ * Extract all nodes inside a group and edges between them.
+ * Includes the group itself and any edges connecting group members to outside nodes.
+ * Excludes advisor and question node types.
+ */
+export function extractGroupSubgraph(
+  groupId: string,
+  allNodes: Node[],
+  allEdges: Edge[]
+): { nodes: Node[]; edges: Edge[] } {
+  // Collect the group node + all children parented to it
+  const groupNode = allNodes.find((n) => n.id === groupId);
+  const childNodes = allNodes.filter(
+    (n) => n.parentId === groupId && n.type !== 'advisor' && n.type !== 'question'
+  );
+  const memberIds = new Set<string>(childNodes.map((n) => n.id));
+  if (groupNode) memberIds.add(groupId);
+
+  // Include edges where at least one endpoint is a group member
+  // but both endpoints must be non-advisor/non-question
+  const relevantNodeIds = new Set(
+    allNodes
+      .filter((n) => n.type !== 'advisor' && n.type !== 'question')
+      .map((n) => n.id)
+  );
+  const subEdges = allEdges.filter(
+    (e) =>
+      (memberIds.has(e.source) || memberIds.has(e.target)) &&
+      relevantNodeIds.has(e.source) &&
+      relevantNodeIds.has(e.target)
+  );
+
+  // Also include nodes connected to group members (1-hop outward)
+  const allRelevantIds = new Set(memberIds);
+  for (const edge of subEdges) {
+    allRelevantIds.add(edge.source);
+    allRelevantIds.add(edge.target);
+  }
+
+  const subNodes = allNodes.filter(
+    (n) => allRelevantIds.has(n.id) && n.type !== 'advisor' && n.type !== 'question'
+  );
+
+  return { nodes: subNodes, edges: subEdges };
+}
+
+/**
  * Extract ancestors of a target node by following inbound edges recursively.
  * Traverses up to 3 levels deep. Excludes advisor and question node types.
  */

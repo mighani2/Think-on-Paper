@@ -664,6 +664,7 @@ export function CustomEdge({
               transform: `translate(-50%, -50%) translate(${labelPoint.x}px,${labelPoint.y}px)`,
               pointerEvents: 'all',
               cursor: 'grab',
+              zIndex: 10,
             }}
             className="nodrag nopan"
           >
@@ -672,8 +673,8 @@ export function CustomEdge({
                 <div
                   className={
                     isNeuron
-                      ? 'bg-card/90 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold border border-border/50 shadow-sm text-foreground/90'
-                      : 'bg-card/90 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-border shadow-sm text-foreground'
+                      ? 'bg-card backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold border border-border/50 shadow-sm text-foreground/90'
+                      : 'bg-card backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-border shadow-sm text-foreground'
                   }
                 >
                   {label}

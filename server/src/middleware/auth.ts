@@ -9,12 +9,14 @@ export interface AuthRequest extends Request {
 
 export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
   const header = req.headers.authorization;
-  if (!header?.startsWith('Bearer ')) {
+  // Support query param token for sendBeacon (can't set headers)
+  const queryToken = req.query.token as string | undefined;
+  const token = header?.startsWith('Bearer ') ? header.slice(7) : queryToken;
+
+  if (!token) {
     res.status(401).json({ error: 'No token provided' });
     return;
   }
-
-  const token = header.slice(7);
   try {
     const payload = jwt.verify(token, JWT_SECRET) as { userId: string };
     req.userId = payload.userId;

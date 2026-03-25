@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
 import '@xyflow/react/dist/style.css';
 import {
+  Handle,
+  Position,
   NodeProps,
   NodeResizeControl,
   useReactFlow,
@@ -374,6 +376,40 @@ export function GroupNode({
 
         <XIcon className="w-3 h-3" />
       </button>
+
+      {/* Connection handles */}
+      {(['Top', 'Right', 'Bottom', 'Left'] as const).map((pos) => (
+        <Handle
+          key={`s-${pos}`}
+          type="source"
+          position={Position[pos]}
+          id={`s-${pos.toLowerCase()}`}
+          className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150 pointer-events-auto"
+          style={{
+            width: 8,
+            height: 8,
+            background: hasCustomColor ? colorEntry!.border : 'hsl(var(--primary))',
+            border: '2px solid white',
+            [pos === 'Top' ? 'top' : pos === 'Bottom' ? 'bottom' : pos === 'Left' ? 'left' : 'right']: -5,
+          }}
+        />
+      ))}
+      {(['Top', 'Right', 'Bottom', 'Left'] as const).map((pos) => (
+        <Handle
+          key={`t-${pos}`}
+          type="target"
+          position={Position[pos]}
+          id={`t-${pos.toLowerCase()}`}
+          className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150 pointer-events-auto"
+          style={{
+            width: 8,
+            height: 8,
+            background: hasCustomColor ? colorEntry!.border : 'hsl(var(--primary))',
+            border: '2px solid white',
+            [pos === 'Top' ? 'top' : pos === 'Bottom' ? 'bottom' : pos === 'Left' ? 'left' : 'right']: -5,
+          }}
+        />
+      ))}
     </div>);
 
 }
