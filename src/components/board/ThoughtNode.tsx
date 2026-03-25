@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState, useRef } from 'react';
 import '@xyflow/react/dist/style.css';
 import { Handle, Position, NodeProps, useReactFlow } from '@xyflow/react';
-import { XIcon, StickyNoteIcon } from 'lucide-react';
+import { XIcon, StickyNoteIcon, CheckIcon } from 'lucide-react';
 import { RichTextNotes } from './RichTextNotes';
 import { useBoardTheme } from '../../hooks/useBoardTheme';
 import { logTelemetryEvent } from '../../lib/api';
@@ -133,9 +133,8 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
       notesRef.current.focus();
     }
   }, [showNotes]);
-  useEffect(() => {
-    if (!selected) setShowNotes(false);
-  }, [selected]);
+  // Only close color picker on deselect, NOT notes panel
+  // Notes panel is closed explicitly via checkmark button
   const handleSave = useCallback(() => {
     const trimmed = editText.trim();
     if (trimmed && trimmed !== nodeData.label) {
@@ -314,7 +313,7 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
       <div
         className={`group min-w-[160px] max-w-[280px] transition-all duration-300
           ${isNeuron ? 'neuron-blob shadow-md hover:shadow-lg' : 'rounded-xl shadow-md hover:shadow-lg'}
-          ${selected ? isNeuron ? 'border border-primary/50 ring-2 ring-primary/30' : 'ring-2 ring-primary border border-primary' : isNeuron ? 'border border-border/50' : 'border border-border'}
+          ${(selected || showNotes) ? isNeuron ? 'border border-primary/50 ring-2 ring-primary/30' : 'ring-2 ring-primary border border-primary' : isNeuron ? 'border border-border/50' : 'border border-border'}
           ${isEditing ? isNeuron ? 'ring-2 ring-ring/50' : 'ring-2 ring-ring' : ''}
           ${isProvocation ? 'provocation-glow' : ''}
           ${isProvocationLoading ? 'animate-pulse' : ''}
@@ -346,9 +345,9 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
         {/* Notes indicator */}
         {hasNotes && !selected &&
         <div
-          className={`absolute w-5 h-5 bg-amber-400 rounded-full flex items-center justify-center shadow-sm z-10 ${isNeuron ? 'top-2 left-2 animate-pulse' : '-top-2 -left-2'}`}>
+          className={`absolute w-5 h-5 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center shadow-sm z-10 ${isNeuron ? 'top-2 left-2 animate-pulse' : '-top-2 -left-2'}`}>
 
-            <StickyNoteIcon className="w-2.5 h-2.5 text-white" />
+            <StickyNoteIcon className="w-2.5 h-2.5 text-amber-600" />
           </div>
         }
 
@@ -444,7 +443,7 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
       </div>
 
       {/* Selected tools: color picker + notes toggle */}
-      {selected &&
+      {(selected || showNotes) &&
       <div
         className={`absolute top-full left-1/2 -translate-x-1/2 z-[1000] flex flex-col items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-200 ${isNeuron ? 'mt-4' : 'mt-3'}`}>
 
@@ -472,25 +471,38 @@ export function ThoughtNode({ id, data, selected }: NodeProps) {
               <span>{hasNotes ? 'Notes' : '+ Note'}</span>
               {hasNotes && !showNotes &&
             <span
-              className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-amber-400 rounded-full border border-white ${isNeuron ? 'animate-pulse' : ''}`} />
+              className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-amber-200 border border-amber-400 rounded-full ${isNeuron ? 'animate-pulse' : ''}`} />
 
             }
             </button>
           </div>
 
-          {showNotes &&
-        <div className="w-80 animate-in fade-in slide-in-from-top-1 duration-150">
-              <RichTextNotes
-            value={notes}
-            onChange={handleNotesChange}
-            placeholder="Add notes for AI context... (supports bold, lists, headings)"
-            minHeight="140px" />
+        </div>
+      }
 
-              <p className="text-[10px] text-muted-foreground mt-1.5 px-1 text-center">
-                Notes are used as AI context for generating content
-              </p>
-            </div>
-        }
+      {/* Notes panel — independent of selection, closed explicitly via checkmark */}
+      {showNotes &&
+        <div
+          className="absolute top-full left-1/2 -translate-x-1/2 z-[1000] mt-16 w-80 animate-in fade-in slide-in-from-top-1 duration-150"
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          <div className="relative">
+            <RichTextNotes
+              value={notes}
+              onChange={handleNotesChange}
+              placeholder="Add notes for AI context... (supports bold, lists, headings)"
+              minHeight="140px" />
+            <button
+              onClick={() => setShowNotes(false)}
+              className="absolute -bottom-2 -right-2 w-6 h-6 rounded-full bg-green-100 text-green-600 hover:bg-green-200 flex items-center justify-center shadow-sm border border-green-200 transition-colors z-10"
+              title="Done"
+            >
+              <CheckIcon className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="text-[10px] text-muted-foreground mt-1.5 px-1 text-center">
+            Notes are auto-saved and used as AI context
+          </p>
         </div>
       }
     </div>);

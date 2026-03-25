@@ -7,7 +7,7 @@ import {
   SquareIcon,
   BrainIcon,
   BoxIcon,
-  Sparkles } from
+  SearchIcon } from
 'lucide-react';
 import { BoardTheme } from '../../hooks/useBoardTheme';
 import { AdvisorDropdown } from './AdvisorDropdown';
@@ -130,9 +130,9 @@ export function BoardToolbar({
       <button
         onClick={onScan}
         disabled={isScanning}
-        title="Scan Graph for connections"
-        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isScanning ? 'opacity-50 pointer-events-none' : ''} bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground`}>
-        <Sparkles className={`w-4 h-4 ${isScanning ? 'animate-pulse' : ''}`} />
+        title="Discover hidden connections"
+        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isScanning ? 'opacity-50 pointer-events-none' : ''} bg-teal-50 text-teal-500 hover:bg-teal-100 hover:text-teal-600 dark:bg-teal-950/30 dark:text-teal-400 dark:hover:bg-teal-950/50`}>
+        <SearchIcon className={`w-4 h-4 ${isScanning ? 'animate-pulse' : ''}`} />
       </button>
 
       {usage && (

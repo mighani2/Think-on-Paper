@@ -3,6 +3,7 @@ import { Handle, Position, NodeProps, useReactFlow } from '@xyflow/react';
 import { XIcon, RefreshCwIcon } from 'lucide-react';
 import { useBoardTheme } from '../../hooks/useBoardTheme';
 import { AdvisorNodeData } from '../../types/advisor';
+import { AdvisorAvatar } from './AdvisorAvatar';
 
 export function AdvisorNode({ id, data, selected }: NodeProps) {
   const { theme } = useBoardTheme();
@@ -30,8 +31,8 @@ export function AdvisorNode({ id, data, selected }: NodeProps) {
 
   const handleStyle = isNeuron
     ? {
-        width: 10,
-        height: 10,
+        width: 12,
+        height: 12,
         background: '#a78bfa',
         border: '2px solid #fff',
         borderRadius: '50%',
@@ -39,8 +40,8 @@ export function AdvisorNode({ id, data, selected }: NodeProps) {
         transition: 'opacity 0.2s ease',
       }
     : {
-        width: 8,
-        height: 8,
+        width: 10,
+        height: 10,
         background: '#818cf8',
         border: '2px solid white',
         borderRadius: '50%',
@@ -51,20 +52,19 @@ export function AdvisorNode({ id, data, selected }: NodeProps) {
   return (
     <div className="relative group">
       <div
-        className={`w-16 h-16 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer
+        className={`w-20 h-20 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer overflow-hidden
           ${isNeuron
-            ? `bg-purple-50 dark:bg-purple-950/40 shadow-[0_0_12px_rgba(139,92,246,0.5)] ${selected ? 'ring-2 ring-purple-400' : ''}`
-            : `bg-white dark:bg-gray-800 ring-2 ring-indigo-400 ${selected ? 'ring-[3px] ring-indigo-500' : ''}`
+            ? `bg-gradient-to-br from-violet-50 to-purple-100 dark:from-violet-950/60 dark:to-purple-900/40 shadow-[0_0_20px_rgba(139,92,246,0.35)] ${selected ? 'ring-2 ring-violet-400 shadow-[0_0_24px_rgba(139,92,246,0.5)]' : 'ring-1 ring-violet-300/50'}`
+            : `bg-gradient-to-br from-violet-50 to-indigo-50 dark:from-violet-950/40 dark:to-indigo-950/30 ring-2 ring-violet-300 ${selected ? 'ring-[3px] ring-violet-500 shadow-lg' : 'shadow-md'}`
           }
-          ${nodeData.isLoading ? 'animate-pulse advisor-pulse' : ''}
         `}
       >
-        <span className="text-2xl leading-none select-none">{nodeData.emoji}</span>
+        <AdvisorAvatar persona={nodeData.name} isLoading={nodeData.isLoading} size={80} />
       </div>
 
       {/* Name label below circle */}
-      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-20 text-center">
-        <span className="text-[10px] text-muted-foreground font-medium truncate block">
+      <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 whitespace-nowrap text-center">
+        <span className={`text-[11px] font-semibold ${isNeuron ? 'text-violet-600/80 dark:text-violet-300/80' : 'text-foreground/70'}`}>
           {nodeData.name}
         </span>
       </div>
@@ -115,7 +115,7 @@ export function AdvisorNode({ id, data, selected }: NodeProps) {
         position={Position.Bottom}
         id="s-bottom"
         className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, bottom: 16 }}
+        style={{ ...handleStyle, bottom: -4 }}
       />
       <Handle
         type="source"
@@ -145,7 +145,7 @@ export function AdvisorNode({ id, data, selected }: NodeProps) {
         position={Position.Bottom}
         id="t-bottom"
         className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, bottom: 16 }}
+        style={{ ...handleStyle, bottom: -4 }}
       />
       <Handle
         type="target"

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { SparklesIcon } from 'lucide-react';
+import { MessageCircleQuestionIcon } from 'lucide-react';
 import { Advisor } from '../../types/advisor';
 import { getAdvisorEmoji } from '../../lib/advisorEmojis';
 
@@ -69,8 +69,8 @@ export function AdvisorDropdown({
         title={placementMode ? 'Cancel placement (Esc)' : 'Add Advisor'}
         className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
           ${placementMode
-            ? 'ring-2 ring-indigo-400 bg-indigo-50 dark:bg-indigo-950/40'
-            : 'bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            ? 'ring-2 ring-violet-400 bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-400'
+            : 'bg-violet-50 text-violet-500 hover:bg-violet-100 hover:text-violet-600 dark:bg-violet-950/30 dark:text-violet-400 dark:hover:bg-violet-950/50'
           }
         `}
       >
@@ -79,7 +79,7 @@ export function AdvisorDropdown({
             {getAdvisorEmoji(selectedAdvisor.name)}
           </span>
         ) : (
-          <SparklesIcon className="w-4 h-4" />
+          <MessageCircleQuestionIcon className="w-4 h-4" />
         )}
       </button>
 

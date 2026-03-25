@@ -682,7 +682,7 @@ export function CustomEdge({
               )}
               {hasNotes && (
                 <div
-                  className={`rounded-full bg-amber-400 flex items-center justify-center shadow-sm ${
+                  className={`rounded-full bg-amber-100 flex items-center justify-center shadow-sm ${
                     isNeuron ? 'w-5 h-5 shadow-md animate-pulse' : 'w-4 h-4'
                   }`}
                   title="Has notes"
@@ -692,7 +692,7 @@ export function CustomEdge({
                     height={isNeuron ? 12 : 10}
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="white"
+                    stroke="#d97706"
                     strokeWidth="3"
                     strokeLinecap="round"
                   >

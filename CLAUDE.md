@@ -51,3 +51,12 @@ No test framework is configured.
 - **Position handling**: Child nodes store relative positions to their parent group. The `toAbsolute` helper and position conversion logic in `onNodeDragStop` handle absolute↔relative conversions when reparenting.
 - **Group deletion**: When a group is deleted, `onNodesChange` intercepts the removal and converts child positions back to absolute before the parent is removed.
 - **All colors are CSS custom properties** defined in `:root` and `:root[class~="dark"]` in `index.css`, mapped through `tailwind.config.js`.
+
+## Design Language
+
+**AI feature buttons use Capacities-inspired pastel color scheme** — soft, distinct background colors per feature so each AI tool is visually identifiable at a glance:
+- **Advisor (ask questions)**: Violet — `bg-violet-50 text-violet-500` / dark: `bg-violet-950/30 text-violet-400`
+- **Scan (discover connections)**: Teal — `bg-teal-50 text-teal-500` / dark: `bg-teal-950/30 text-teal-400`
+- **Theme toggle (neuron active)**: Purple — `bg-purple-100 text-purple-700`
+
+When adding new AI or interactive features to the toolbar, follow this pattern: pick a unique pastel color pair (light bg + saturated text) that doesn't overlap with existing features. Keep buttons feeling soft and approachable, not heavy.
