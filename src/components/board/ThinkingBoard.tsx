@@ -42,10 +42,12 @@ import { serializeNodes, serializeEdges } from '../../lib/canvasSerializer';
 import { useToast } from './Toast';
 import { useAdvisorAI } from '../../hooks/useAdvisorAI';
 import { useGhostScan } from '../../hooks/useGhostScan';
+import { useTextToGraph } from '../../hooks/useTextToGraph';
 import { useProvocation } from '../../hooks/useProvocation';
 import { fetchAdvisors, logTelemetryEvent } from '../../lib/api';
 import { useUsage } from '../../hooks/useUsage';
 import { UpgradeModal } from './UpgradeModal';
+import { TextToGraphModal } from './TextToGraphModal';
 import { Advisor } from '../../types/advisor';
 import { getAdvisorEmoji } from '../../lib/advisorEmojis';
 import { Zap } from 'lucide-react';
@@ -253,6 +255,21 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
     showToast: showToastOrUpgrade,
     onAISuccess: refreshUsage,
     sessionId,
+  });
+
+  // Text-to-Graph hook
+  const [showTextToGraphModal, setShowTextToGraphModal] = useState(false);
+  const { isGenerating: isGeneratingGraph, generateGraph } = useTextToGraph({
+    setNodes,
+    setEdges,
+    getNodes,
+    showToast: showToastOrUpgrade,
+    onAISuccess: () => {
+      refreshUsage();
+      setShowTextToGraphModal(false);
+    },
+    sessionId,
+    theme: boardTheme,
   });
 
   // Provocation hook
@@ -805,6 +822,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           onAdvisorCancel={handleAdvisorCancel}
           onScan={triggerScan}
           isScanning={isScanning}
+          onTextToGraph={() => setShowTextToGraphModal(true)}
+          isGeneratingGraph={isGeneratingGraph}
           usage={usage}
           onUpgradeClick={() => setShowUpgradeModal(true)} />
 
@@ -883,8 +902,17 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           limit={usage?.limit ?? 0}
         />
 
+        {/* Text-to-Graph modal */}
+        <TextToGraphModal
+          open={showTextToGraphModal}
+          onDismiss={() => setShowTextToGraphModal(false)}
+          onGenerate={generateGraph}
+          isGenerating={isGeneratingGraph}
+        />
+
         {/* Scan overlay */}
         <ScanOverlay isVisible={isScanning} />
+        <ScanOverlay isVisible={isGeneratingGraph} message="Generating thought graph..." />
 
         {/* Context menu for provocation */}
         {contextMenu && (

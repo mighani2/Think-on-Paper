@@ -278,6 +278,83 @@ export function streamScan(
   return controller;
 }
 
+// Text-to-Graph types
+export interface TextToGraphNode {
+  id: string;
+  label: string;
+  notes?: string;
+  color?: string;
+  groupId?: string;
+}
+
+export interface TextToGraphEdge {
+  source: string;
+  target: string;
+  label: string;
+  direction?: 'forward' | 'reverse' | 'both';
+}
+
+export interface TextToGraphGroup {
+  id: string;
+  label: string;
+  color?: string;
+}
+
+export interface TextToGraphResponse {
+  graph: {
+    nodes: TextToGraphNode[];
+    edges: TextToGraphEdge[];
+    groups?: TextToGraphGroup[];
+  };
+}
+
+/**
+ * Request text-to-graph extraction. Non-streaming — returns full JSON.
+ * Returns AbortController for cancellation.
+ */
+export function requestTextToGraph(
+  text: string,
+  complexity: number,
+  onSuccess: (response: TextToGraphResponse) => void,
+  onError: (error: string) => void,
+  sessionId?: string,
+): AbortController {
+  const controller = new AbortController();
+  const token = getToken();
+
+  (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/ai/text-to-graph`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ text, complexity, ...(sessionId ? { sessionId } : {}) }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        onError(body.error || `Request failed: ${res.status}`);
+        return;
+      }
+
+      const data = await res.json();
+      if (data.error) {
+        onError(data.error);
+        return;
+      }
+      onSuccess(data as TextToGraphResponse);
+    } catch (err: unknown) {
+      if ((err as Error).name === 'AbortError') return;
+      onError((err as Error).message || 'Network error');
+    }
+  })();
+
+  return controller;
+}
+
 /**
  * Stream a provocation question via SSE. Identical pattern to streamAsk.
  * Returns AbortController for cancellation.

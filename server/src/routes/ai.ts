@@ -4,7 +4,7 @@ import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
 import { streamChatCompletion, DEFAULT_MODEL } from '../lib/openrouter.js';
 import { serializeGraphToString } from '../lib/graphSerializer.js';
-import { buildSocraticMessages, buildScanMessages, buildProvocationMessages } from '../lib/prompts.js';
+import { buildSocraticMessages, buildScanMessages, buildProvocationMessages, buildTextToGraphMessages } from '../lib/prompts.js';
 import { computeGraphDistance } from '../lib/graphDistance.js';
 
 const router = Router();
@@ -358,6 +358,123 @@ router.post('/provoke', async (req: AuthRequest, res: Response) => {
     } else {
       res.status(502).json({ error: 'AI service is temporarily unavailable' });
     }
+  }
+});
+
+// ── POST /text-to-graph — extract entities and relationships from text ──────
+
+router.post('/text-to-graph', async (req: AuthRequest, res: Response) => {
+  const { text, complexity = 3 } = req.body;
+
+  // --- Validation ---
+  if (!text || typeof text !== 'string' || text.trim().length === 0) {
+    res.status(400).json({ error: 'Missing required field: text' });
+    return;
+  }
+
+  if (text.length > 10000) {
+    res.status(400).json({ error: 'Text exceeds maximum length of 10,000 characters' });
+    return;
+  }
+
+  try {
+    // --- Build prompt ---
+    const messages = buildTextToGraphMessages(text.trim(), complexity);
+
+    // --- Collect full response (not streaming to client) ---
+    const controller = new AbortController();
+    req.on('close', () => controller.abort());
+
+    const upstream = await streamChatCompletion({
+      model: DEFAULT_MODEL,
+      messages,
+      signal: controller.signal,
+    });
+
+    if (!upstream.body) {
+      res.status(502).json({ error: 'No response from AI service' });
+      return;
+    }
+
+    // Collect entire response text
+    let fullResponse = '';
+    const parser = createParser({
+      onEvent(event: EventSourceMessage) {
+        if (event.data === '[DONE]') return;
+        try {
+          const parsed = JSON.parse(event.data);
+          const content = parsed.choices?.[0]?.delta?.content;
+          if (content) fullResponse += content;
+        } catch {
+          /* skip malformed SSE */
+        }
+      },
+    });
+
+    const reader = (upstream.body as ReadableStream<Uint8Array>).getReader();
+    const decoder = new TextDecoder();
+
+    try {
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parser.feed(decoder.decode(value, { stream: true }));
+      }
+    } catch (streamErr: any) {
+      if (streamErr?.name === 'AbortError') return;
+      console.error('Text-to-graph stream error:', streamErr);
+      res.status(502).json({ error: 'AI service is temporarily unavailable' });
+      return;
+    }
+
+    // --- Parse AI response as JSON ---
+    try {
+      // Strip markdown code fences if present
+      const cleaned = fullResponse.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const graph = JSON.parse(cleaned);
+
+      // Validate basic structure
+      if (!graph.nodes || !Array.isArray(graph.nodes)) {
+        res.json({ graph: { nodes: [], edges: [], groups: [] }, error: 'Could not parse AI response' });
+        return;
+      }
+
+      if (!graph.edges || !Array.isArray(graph.edges)) {
+        graph.edges = [];
+      }
+
+      if (!graph.groups || !Array.isArray(graph.groups)) {
+        graph.groups = [];
+      }
+
+      // Validate edge references
+      const nodeIds = new Set(graph.nodes.map((n: { id: string }) => n.id));
+      graph.edges = graph.edges.filter(
+        (e: { source: string; target: string }) => nodeIds.has(e.source) && nodeIds.has(e.target)
+      );
+
+      // Validate group references
+      const groupIds = new Set(graph.groups.map((g: { id: string }) => g.id));
+      for (const node of graph.nodes) {
+        if (node.groupId && !groupIds.has(node.groupId)) {
+          delete node.groupId;
+        }
+      }
+
+      // Increment usage on success
+      await prisma.user.update({
+        where: { id: req.userId },
+        data: { currentMonthUsage: { increment: 1 } },
+      });
+
+      res.json({ graph });
+    } catch {
+      res.json({ graph: { nodes: [], edges: [], groups: [] }, error: 'Could not parse AI response' });
+    }
+  } catch (err: any) {
+    console.error('AI text-to-graph error:', err);
+    res.status(502).json({ error: 'AI service is temporarily unavailable' });
   }
 });
 

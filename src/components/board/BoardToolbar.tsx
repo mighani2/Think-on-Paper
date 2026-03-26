@@ -7,7 +7,8 @@ import {
   SquareIcon,
   BrainIcon,
   BoxIcon,
-  SearchIcon } from
+  SearchIcon,
+  FileTextIcon } from
 'lucide-react';
 import { BoardTheme } from '../../hooks/useBoardTheme';
 import { AdvisorDropdown } from './AdvisorDropdown';
@@ -31,6 +32,8 @@ interface BoardToolbarProps {
   onAdvisorCancel: () => void;
   onScan: () => void;
   isScanning: boolean;
+  onTextToGraph: () => void;
+  isGeneratingGraph: boolean;
   usage: { used: number; limit: number; tier: string } | null;
   onUpgradeClick: () => void;
 }
@@ -51,6 +54,8 @@ export function BoardToolbar({
   onAdvisorCancel,
   onScan,
   isScanning,
+  onTextToGraph,
+  isGeneratingGraph,
   usage,
   onUpgradeClick,
 }: BoardToolbarProps) {
@@ -133,6 +138,14 @@ export function BoardToolbar({
         title="Discover hidden connections"
         className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isScanning ? 'opacity-50 pointer-events-none' : ''} bg-teal-50 text-teal-500 hover:bg-teal-100 hover:text-teal-600 dark:bg-teal-950/30 dark:text-teal-400 dark:hover:bg-teal-950/50`}>
         <SearchIcon className={`w-4 h-4 ${isScanning ? 'animate-pulse' : ''}`} />
+      </button>
+
+      <button
+        onClick={onTextToGraph}
+        disabled={isGeneratingGraph}
+        title="Text to Graph — paste text and extract a thought graph"
+        className={`w-9 h-9 rounded-lg flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${isGeneratingGraph ? 'opacity-50 pointer-events-none' : ''} bg-indigo-50 text-indigo-500 hover:bg-indigo-100 hover:text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400 dark:hover:bg-indigo-950/50`}>
+        <FileTextIcon className={`w-4 h-4 ${isGeneratingGraph ? 'animate-pulse' : ''}`} />
       </button>
 
       {usage && (

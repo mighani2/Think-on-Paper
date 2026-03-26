@@ -118,3 +118,76 @@ export function buildProvocationMessages(
     { role: 'user', content: nodeContext },
   ];
 }
+
+// ── Text-to-Graph prompt (entity & relationship extraction) ─────────────────
+
+const COMPLEXITY_HINTS: Record<number, string> = {
+  1: '3-5 high-level concepts (overview)',
+  2: '5-8 key ideas (summary)',
+  3: '8-12 concepts with relationships (balanced)',
+  4: '12-18 entities with nuance (detailed)',
+  5: '18-25 granular entities (exhaustive)',
+};
+
+const TEXT_TO_GRAPH_INSTRUCTION = `You are an expert at extracting structured knowledge graphs from unstructured text.
+
+Analyze the provided text and extract entities, concepts, and their relationships into a graph structure.
+
+RESPONSE FORMAT — respond with ONLY valid JSON matching this schema (no markdown fences, no explanation):
+{
+  "nodes": [
+    { "id": "n1", "label": "Short entity name", "notes": "Context from the text...", "color": "blue", "groupId": "g1" }
+  ],
+  "edges": [
+    { "source": "n1", "target": "n2", "label": "causes", "direction": "forward" }
+  ],
+  "groups": [
+    { "id": "g1", "label": "Thematic cluster name", "color": "blue" }
+  ]
+}
+
+RULES:
+1. Node labels should be concise (2-5 words). Put detail in the notes field.
+2. Edge labels MUST be one of: supports, contradicts, assumes, causes, enables, prevents, leads to, depends on, follows from, similar to, alternative to, differs from, questions, refines, examples
+3. Edge direction is usually "forward" (source→target). Use "reverse" or "both" only when semantically appropriate.
+4. Groups are OPTIONAL — only create them when there are clear thematic clusters (3+ related nodes).
+5. Use node IDs like "n1", "n2" and group IDs like "g1", "g2".
+6. Every edge source and target must reference an existing node ID.
+7. Nodes with a groupId must reference an existing group ID.
+
+COLOR SEMANTICS — assign colors based on the entity's role:
+- "blue" — facts, information, definitions
+- "green" — positive outcomes, benefits, supporting evidence
+- "red" — problems, risks, conflicts, negatives
+- "orange" — actions, processes, methods, steps
+- "yellow" — questions, uncertainties, hypotheses
+- "purple" — abstract concepts, theories, frameworks
+- "cyan" — people, entities, stakeholders, organizations
+- "pink" — emotions, values, subjective elements
+- "white" — neutral or uncategorized`;
+
+/**
+ * Build the message array for text-to-graph extraction.
+ *
+ * Returns exactly 2 messages:
+ *  [0] system  — extraction instruction with complexity hint
+ *  [1] user    — the text to analyze
+ */
+export function buildTextToGraphMessages(
+  text: string,
+  complexity: number,
+): ChatMessage[] {
+  const level = Math.max(1, Math.min(5, Math.round(complexity))) || 3;
+  const hint = COMPLEXITY_HINTS[level] || COMPLEXITY_HINTS[3];
+
+  return [
+    {
+      role: 'system',
+      content: `${TEXT_TO_GRAPH_INSTRUCTION}\n\nDENSITY GUIDELINE: Aim for approximately ${hint}. This is a guideline — adjust based on the actual density and complexity of the text. Never exceed 25 nodes.`,
+    },
+    {
+      role: 'user',
+      content: text,
+    },
+  ];
+}
