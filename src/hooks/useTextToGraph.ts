@@ -110,7 +110,6 @@ export function useTextToGraph({
 
           // Pre-compute group bounds and cache them
           const groupBoundsCache = new Map<string, { x: number; y: number; width: number; height: number }>();
-
           // Build group nodes with bounding boxes
           const groupNodes: Node[] = [];
           if (aiGroups && aiGroups.length > 0) {
