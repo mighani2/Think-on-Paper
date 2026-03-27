@@ -3,7 +3,7 @@ import { createParser, type EventSourceMessage } from 'eventsource-parser';
 import prisma from '../lib/prisma.js';
 import { AuthRequest } from '../middleware/auth.js';
 import { streamChatCompletion, DEFAULT_MODEL } from '../lib/openrouter.js';
-import { serializeGraphToString } from '../lib/graphSerializer.js';
+import { serializeGraphToString, serializeGraphToJSON } from '../lib/graphSerializer.js';
 import { buildSocraticMessages, buildScanMessages, buildProvocationMessages, buildTextToGraphMessages } from '../lib/prompts.js';
 import { computeGraphDistance } from '../lib/graphDistance.js';
 
@@ -164,8 +164,8 @@ router.post('/scan', async (req: AuthRequest, res: Response) => {
     // --- Determine model ---
     const model = advisor.model || DEFAULT_MODEL;
 
-    // --- Serialize graph and build prompt ---
-    const graphContext = serializeGraphToString(graph.nodes, graph.edges);
+    // --- Serialize graph and build prompt (scan needs JSON with IDs for structured response) ---
+    const graphContext = serializeGraphToJSON(graph.nodes, graph.edges);
     const messages = buildScanMessages(graphContext);
 
     // --- Collect full response (not streaming to client) ---

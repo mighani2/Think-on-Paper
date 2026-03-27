@@ -36,7 +36,7 @@ export function UpgradeModal({ open, onDismiss, used, limit }: UpgradeModalProps
       <div className="relative bg-card border border-border rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4">
         <h2 className="text-lg font-semibold mb-2">Usage Limit Reached</h2>
         <p className="text-sm text-muted-foreground mb-5">
-          You've used all {limit} free AI calls this month ({used}/{limit}).
+          You've used {used} of {limit} free AI calls this month.
           Upgrade to Pro for 500/month.
         </p>
         <div className="flex gap-3">

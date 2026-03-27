@@ -96,64 +96,32 @@ export function AdvisorNode({ id, data, selected }: NodeProps) {
       )}
 
       {/* Source handles */}
-      <Handle
-        type="source"
-        position={Position.Top}
-        id="s-top"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, top: -4 }}
-      />
-      <Handle
-        type="source"
-        position={Position.Right}
-        id="s-right"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, right: -4 }}
-      />
-      <Handle
-        type="source"
-        position={Position.Bottom}
-        id="s-bottom"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, bottom: -4 }}
-      />
-      <Handle
-        type="source"
-        position={Position.Left}
-        id="s-left"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, left: -4 }}
-      />
+      {(['Top', 'Right', 'Bottom', 'Left'] as const).map((pos) => (
+        <Handle
+          key={`s-${pos}`}
+          type="source"
+          position={Position[pos]}
+          id={`s-${pos.toLowerCase()}`}
+          className="advisor-handle"
+          style={{
+            [pos === 'Top' ? 'top' : pos === 'Bottom' ? 'bottom' : pos === 'Left' ? 'left' : 'right']: -4,
+          }}
+        />
+      ))}
 
       {/* Target handles */}
-      <Handle
-        type="target"
-        position={Position.Top}
-        id="t-top"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, top: -4 }}
-      />
-      <Handle
-        type="target"
-        position={Position.Right}
-        id="t-right"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, right: -4 }}
-      />
-      <Handle
-        type="target"
-        position={Position.Bottom}
-        id="t-bottom"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, bottom: -4 }}
-      />
-      <Handle
-        type="target"
-        position={Position.Left}
-        id="t-left"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, left: -4 }}
-      />
+      {(['Top', 'Right', 'Bottom', 'Left'] as const).map((pos) => (
+        <Handle
+          key={`t-${pos}`}
+          type="target"
+          position={Position[pos]}
+          id={`t-${pos.toLowerCase()}`}
+          className="advisor-handle"
+          style={{
+            [pos === 'Top' ? 'top' : pos === 'Bottom' ? 'bottom' : pos === 'Left' ? 'left' : 'right']: -4,
+          }}
+        />
+      ))}
     </div>
   );
 }

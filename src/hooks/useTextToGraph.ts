@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Node, Edge, MarkerType, useReactFlow } from '@xyflow/react';
 import { requestTextToGraph, TextToGraphResponse } from '../lib/api';
-import { layoutGraph, computeGroupBounds, GROUP_PADDING } from '../utils/layoutGraph';
+import { layoutGraphHierarchical } from '../utils/layoutGraph';
 import { BoardTheme } from './useBoardTheme';
 
 interface UseTextToGraphParams {
   setNodes: React.Dispatch<React.SetStateAction<Node[]>>;
   setEdges: React.Dispatch<React.SetStateAction<Edge[]>>;
   getNodes: () => Node[];
-  showToast: (msg: string) => void;
+  showToast: (msg: string, customDuration?: number, type?: 'error' | 'success') => void;
   onAISuccess?: () => void;
   sessionId: string;
   theme: BoardTheme;
@@ -36,6 +36,27 @@ function resolveColor(hint: string | undefined, theme: BoardTheme): string {
 
 const EDGE_COLOR = '#1e293b';
 
+// Darker, saturated edge colors derived from node color hints
+// These are distinct enough to tell overlapping edges apart
+const EDGE_COLOR_MAP: Record<string, { neuron: string; clean: string }> = {
+  white:  { neuron: '#6366a0', clean: '#64748b' },
+  red:    { neuron: '#c2506b', clean: '#dc2626' },
+  orange: { neuron: '#c07835', clean: '#ea580c' },
+  yellow: { neuron: '#a08c20', clean: '#ca8a04' },
+  green:  { neuron: '#3a9e55', clean: '#16a34a' },
+  cyan:   { neuron: '#2a8a9e', clean: '#0891b2' },
+  blue:   { neuron: '#4a72c0', clean: '#2563eb' },
+  purple: { neuron: '#8055c0', clean: '#7c3aed' },
+  pink:   { neuron: '#c0559a', clean: '#db2777' },
+};
+
+function resolveEdgeColor(hint: string | undefined, theme: BoardTheme): string {
+  if (!hint) return theme === 'neuron' ? '#6366a0' : '#64748b';
+  const entry = EDGE_COLOR_MAP[hint.toLowerCase()];
+  if (!entry) return theme === 'neuron' ? '#6366a0' : '#64748b';
+  return entry[theme];
+}
+
 export function useTextToGraph({
   setNodes,
   setEdges,
@@ -46,6 +67,7 @@ export function useTextToGraph({
   theme,
 }: UseTextToGraphParams) {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const generatingRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const { fitView } = useReactFlow();
@@ -58,6 +80,7 @@ export function useTextToGraph({
       if (generatingRef.current) return;
       generatingRef.current = true;
       setIsGenerating(true);
+      setError(null);
 
       // Cancel any pending request
       abortRef.current?.abort();
@@ -86,10 +109,20 @@ export function useTextToGraph({
             groupIdMap.set(g.id, `group-${crypto.randomUUID()}`);
           }
 
-          // Run dagre layout on all nodes (flat, ignoring groups)
-          const layoutNodes = aiNodes.map(n => ({ id: n.id }));
+          // Build layout inputs
+          const layoutNodes = aiNodes.map(n => ({ id: n.id, groupId: n.groupId }));
           const layoutEdges = (aiEdges || []).map(e => ({ source: e.source, target: e.target }));
-          const { positions } = layoutGraph(layoutNodes, layoutEdges);
+          const layoutGroups = (aiGroups || []).map(g => ({
+            id: g.id,
+            childIds: aiNodes.filter(n => n.groupId === g.id).map(n => n.id),
+          })).filter(g => g.childIds.length > 0);
+
+          // Two-pass hierarchical layout: groups never overlap
+          const { positions, groupLayouts } = layoutGraphHierarchical(
+            layoutNodes,
+            layoutEdges,
+            layoutGroups,
+          );
 
           // Calculate offset to place new graph to the right of existing content
           const existingNodes = getNodes();
@@ -108,28 +141,21 @@ export function useTextToGraph({
             offsetY = minY;
           }
 
-          // Pre-compute group bounds and cache them
-          const groupBoundsCache = new Map<string, { x: number; y: number; width: number; height: number }>();
-          // Build group nodes with bounding boxes
+          // Build group nodes from hierarchical layout
           const groupNodes: Node[] = [];
           if (aiGroups && aiGroups.length > 0) {
             for (const g of aiGroups) {
-              const childAiIds = aiNodes
-                .filter(n => n.groupId === g.id)
-                .map(n => n.id);
+              const gl = groupLayouts.get(g.id);
+              if (!gl) continue;
 
-              if (childAiIds.length === 0) continue;
-
-              const bounds = computeGroupBounds(g.id, childAiIds, positions);
-              groupBoundsCache.set(g.id, bounds);
               groupNodes.push({
                 id: groupIdMap.get(g.id)!,
                 type: 'group',
                 position: {
-                  x: bounds.x + offsetX,
-                  y: bounds.y + offsetY,
+                  x: gl.x + offsetX,
+                  y: gl.y + offsetY,
                 },
-                style: { width: bounds.width, height: bounds.height },
+                style: { width: gl.width, height: gl.height },
                 data: {
                   label: g.label,
                   locked: true,
@@ -142,20 +168,20 @@ export function useTextToGraph({
 
           // Build thought nodes
           const thoughtNodes: Node[] = aiNodes.map(n => {
-            const pos = positions.get(n.id) || { x: 0, y: 0 };
             const realId = idMap.get(n.id)!;
             const parentGroupId = n.groupId ? groupIdMap.get(n.groupId) : undefined;
 
-            // If node has a group parent, position is relative to group
-            let nodePos = { x: pos.x + offsetX, y: pos.y + offsetY };
+            let nodePos: { x: number; y: number };
+
             if (parentGroupId && n.groupId) {
-              const cachedBounds = groupBoundsCache.get(n.groupId);
-              if (cachedBounds) {
-                nodePos = {
-                  x: pos.x - cachedBounds.x + GROUP_PADDING,
-                  y: pos.y - cachedBounds.y + GROUP_PADDING,
-                };
-              }
+              // Grouped node: use relative position from hierarchical layout
+              const gl = groupLayouts.get(n.groupId);
+              const relPos = gl?.childPositions.get(n.id);
+              nodePos = relPos ? { x: relPos.x, y: relPos.y } : { x: 0, y: 0 };
+            } else {
+              // Ungrouped node: absolute position + offset
+              const pos = positions.get(n.id) || { x: 0, y: 0 };
+              nodePos = { x: pos.x + offsetX, y: pos.y + offsetY };
             }
 
             return {
@@ -171,6 +197,19 @@ export function useTextToGraph({
             };
           });
 
+          // Build a map from AI node id to color hint for edge coloring
+          const nodeColorMap = new Map<string, string>();
+          for (const n of aiNodes) {
+            if (n.color) nodeColorMap.set(n.id, n.color);
+          }
+
+          // Count edges sharing the same target to spread label positions
+          const targetEdgeCount = new Map<string, number>();
+          const targetEdgeIndex = new Map<string, number>();
+          for (const e of (aiEdges || [])) {
+            targetEdgeCount.set(e.target, (targetEdgeCount.get(e.target) || 0) + 1);
+          }
+
           // Build edges (use UUID to avoid collisions)
           const newEdges: Edge[] = (aiEdges || []).map(e => {
             const sourceId = idMap.get(e.source);
@@ -178,15 +217,26 @@ export function useTextToGraph({
             if (!sourceId || !targetId) return null;
 
             const direction = e.direction || 'forward';
+            const sourceColorHint = nodeColorMap.get(e.source);
+            const color = resolveEdgeColor(sourceColorHint, theme);
+
+            // Spread label positions when multiple edges share the same target
+            const count = targetEdgeCount.get(e.target) || 1;
+            const idx = targetEdgeIndex.get(e.target) || 0;
+            targetEdgeIndex.set(e.target, idx + 1);
+            const labelPosition = count > 1
+              ? 0.25 + (idx / (count - 1)) * 0.5  // spread from 0.25 to 0.75
+              : 0.5;
+
             const markerEnd = direction === 'reverse' ? undefined : {
               type: MarkerType.ArrowClosed,
-              color: EDGE_COLOR,
+              color,
               width: 16,
               height: 16,
             };
             const markerStart = direction === 'reverse' || direction === 'both' ? {
               type: MarkerType.ArrowClosed,
-              color: EDGE_COLOR,
+              color,
               width: 16,
               height: 16,
             } : undefined;
@@ -198,8 +248,10 @@ export function useTextToGraph({
               type: 'custom',
               data: {
                 label: e.label || '',
+                labelPosition,
                 direction,
                 thickness: 2,
+                color,
               },
               ...(markerEnd ? { markerEnd } : {}),
               ...(markerStart ? { markerStart } : {}),
@@ -213,7 +265,7 @@ export function useTextToGraph({
           generatingRef.current = false;
           setIsGenerating(false);
           onAISuccess?.();
-          showToast(`Graph generated: ${thoughtNodes.length} nodes, ${newEdges.length} connections`);
+          showToast(`Graph generated: ${thoughtNodes.length} nodes, ${newEdges.length} connections`, undefined, 'success');
 
           // Fit view to show everything
           setTimeout(() => {
@@ -221,8 +273,8 @@ export function useTextToGraph({
           }, 100);
         },
         // onError
-        (error: string) => {
-          showToast(`Text-to-graph failed: ${error}`);
+        (errorMsg: string) => {
+          setError(errorMsg);
           generatingRef.current = false;
           setIsGenerating(false);
         },
@@ -232,5 +284,14 @@ export function useTextToGraph({
     [setNodes, setEdges, getNodes, showToast, onAISuccess, sessionId, theme, fitView],
   );
 
-  return { isGenerating, generateGraph };
+  const cancelGeneration = useCallback(() => {
+    abortRef.current?.abort();
+    generatingRef.current = false;
+    setIsGenerating(false);
+    setError(null);
+  }, []);
+
+  const clearError = useCallback(() => setError(null), []);
+
+  return { isGenerating, generateGraph, cancelGeneration, error, clearError };
 }

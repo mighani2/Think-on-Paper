@@ -155,30 +155,51 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
       );
 
       if (removedIds.size > 0) {
-        // Find groups being removed and fix their children's positions
         setNodes((nds) => {
-          const removedGroups = nds.filter(
+          let updated = nds;
+
+          // Find groups being removed and fix their children's positions
+          const removedGroups = updated.filter(
             (n) => n.type === 'group' && removedIds.has(n.id)
           );
-          if (removedGroups.length === 0) return nds;
+          if (removedGroups.length > 0) {
+            const groupMap = new Map(removedGroups.map((g) => [g.id, g]));
+            updated = updated.map((node) => {
+              if (node.parentId && groupMap.has(node.parentId)) {
+                const parent = groupMap.get(node.parentId)!;
+                return {
+                  ...node,
+                  parentId: undefined,
+                  expandParent: undefined,
+                  zIndex: undefined,
+                  position: {
+                    x: node.position.x + parent.position.x,
+                    y: node.position.y + parent.position.y,
+                  },
+                };
+              }
+              return node;
+            });
+          }
 
-          const groupMap = new Map(removedGroups.map((g) => [g.id, g]));
-          return nds.map((node) => {
-            if (node.parentId && groupMap.has(node.parentId)) {
-              const parent = groupMap.get(node.parentId)!;
-              return {
-                ...node,
-                parentId: undefined,
-                expandParent: undefined,
-                zIndex: undefined,
-                position: {
-                  x: node.position.x + parent.position.x,
-                  y: node.position.y + parent.position.y,
-                },
-              };
+          // Cascade-delete question nodes owned by removed advisors
+          const removedAdvisorIds = updated
+            .filter((n) => n.type === 'advisor' && removedIds.has(n.id))
+            .map((n) => n.id);
+          if (removedAdvisorIds.length > 0) {
+            const advisorIdSet = new Set(removedAdvisorIds);
+            const orphanedQuestionIds = updated
+              .filter((n) => n.type === 'question' && advisorIdSet.has(n.data?.advisorNodeId as string))
+              .map((n) => n.id);
+            if (orphanedQuestionIds.length > 0) {
+              const orphanSet = new Set(orphanedQuestionIds);
+              updated = updated.filter((n) => !orphanSet.has(n.id));
+              // Also remove edges connected to orphaned question nodes
+              setEdges((eds) => eds.filter((e) => !orphanSet.has(e.source) && !orphanSet.has(e.target)));
             }
-            return node;
-          });
+          }
+
+          return updated;
         });
       }
 
@@ -226,12 +247,12 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
 
   // Intercept "Usage limit reached" errors to show upgrade modal instead of error toast
   const showToastOrUpgrade = useCallback(
-    (message: string) => {
+    (message: string, customDuration?: number, type?: 'error' | 'success') => {
       if (message.includes('Usage limit reached')) {
         setShowUpgradeModal(true);
         return;
       }
-      showToast(message);
+      showToast(message, customDuration, type);
     },
     [showToast, setShowUpgradeModal]
   );
@@ -259,7 +280,7 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
 
   // Text-to-Graph hook
   const [showTextToGraphModal, setShowTextToGraphModal] = useState(false);
-  const { isGenerating: isGeneratingGraph, generateGraph } = useTextToGraph({
+  const { isGenerating: isGeneratingGraph, generateGraph, cancelGeneration, error: textToGraphError, clearError: clearTextToGraphError } = useTextToGraph({
     setNodes,
     setEdges,
     getNodes,
@@ -384,6 +405,18 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
         };
       }
 
+      // Check if this is an advisor -> thought/group connection to trigger AI
+      // Let triggerAdvisorAI own the edge creation to avoid race conditions
+      const advisorNode = currentNodes.find((n) => n.id === finalConnection.source);
+      if (advisorNode?.type === 'advisor') {
+        const thoughtNode = currentNodes.find((n) => n.id === finalConnection.target);
+        if (thoughtNode && (thoughtNode.type === 'thought' || thoughtNode.type === 'group')) {
+          triggerAdvisorAI(advisorNode, thoughtNode);
+          return; // Skip normal edge creation — triggerAdvisorAI handles it
+        }
+      }
+
+      // Normal (non-advisor) edge creation
       setEdges((eds) =>
       addEdge(
         {
@@ -402,15 +435,6 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
         eds
       )
       );
-
-      // Check if this is an advisor -> thought/group connection to trigger AI
-      const advisorNode = currentNodes.find((n) => n.id === finalConnection.source);
-      if (advisorNode?.type === 'advisor') {
-        const thoughtNode = currentNodes.find((n) => n.id === finalConnection.target);
-        if (thoughtNode && (thoughtNode.type === 'thought' || thoughtNode.type === 'group')) {
-          triggerAdvisorAI(advisorNode, thoughtNode);
-        }
-      }
     },
     [setEdges, getNodes, triggerAdvisorAI]
   );
@@ -559,19 +583,24 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
   );
   const handleUpdateEdgeHandles = useCallback(
     (id: string, sourceHandle: string, targetHandle: string) => {
+      const currentNodes = getNodes();
       setEdges((eds) =>
-      eds.map((edge) =>
-      edge.id === id ?
-      {
-        ...edge,
-        sourceHandle,
-        targetHandle
-      } :
-      edge
-      )
+      eds.map((edge) => {
+        if (edge.id !== id) return edge;
+        // ThoughtNode uses plain handle IDs ('top'), other nodes use prefixed ('s-top', 't-top')
+        const srcNode = currentNodes.find((n) => n.id === edge.source);
+        const tgtNode = currentNodes.find((n) => n.id === edge.target);
+        const srcUsesPrefix = srcNode?.type !== 'thought';
+        const tgtUsesPrefix = tgtNode?.type !== 'thought';
+        return {
+          ...edge,
+          sourceHandle: srcUsesPrefix ? `s-${sourceHandle}` : sourceHandle,
+          targetHandle: tgtUsesPrefix ? `t-${targetHandle}` : targetHandle,
+        };
+      })
       );
     },
-    [setEdges]
+    [setEdges, getNodes]
   );
   const handleDeleteEdge = useCallback(
     (id: string) => {
@@ -693,7 +722,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
         if (targetGroup && isTargetLocked) {
           // Node dropped inside a locked group — make it a child
           if (node.parentId === targetGroup.id) {
-            return { ...node, position: { x: finalX - targetGroup.position.x, y: finalY - targetGroup.position.y } };
+            // finalX/finalY are already relative to the parent — just apply them
+            return { ...node, position: { x: finalX, y: finalY } };
           }
           // Calculate relative position to the group
           let absoluteX = finalX;
@@ -886,6 +916,8 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
           data={selectedEdge.data as CustomEdgeData || {}}
           sourceHandle={selectedEdge.sourceHandle}
           targetHandle={selectedEdge.targetHandle}
+          sourceNodeId={selectedEdge.source}
+          targetNodeId={selectedEdge.target}
           onUpdate={handleUpdateEdge}
           onUpdateHandles={handleUpdateEdgeHandles}
           onDelete={handleDeleteEdge}
@@ -905,9 +937,11 @@ const ThinkingBoardInner = forwardRef<ThinkingBoardHandle, ThinkingBoardProps>(f
         {/* Text-to-Graph modal */}
         <TextToGraphModal
           open={showTextToGraphModal}
-          onDismiss={() => setShowTextToGraphModal(false)}
+          onDismiss={() => { setShowTextToGraphModal(false); clearTextToGraphError(); }}
           onGenerate={generateGraph}
+          onCancel={cancelGeneration}
           isGenerating={isGeneratingGraph}
+          error={textToGraphError}
         />
 
         {/* Scan overlay */}

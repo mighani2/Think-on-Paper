@@ -18,30 +18,11 @@ export function QuestionNode({ id, data, selected }: NodeProps) {
     [id, deleteElements]
   );
 
-  const handleStyle = isNeuron
-    ? {
-        width: 10,
-        height: 10,
-        background: '#2dd4bf',
-        border: '2px solid #fff',
-        borderRadius: '50%',
-        opacity: 0,
-        transition: 'opacity 0.2s ease',
-      }
-    : {
-        width: 8,
-        height: 8,
-        background: '#14b8a6',
-        border: '2px solid white',
-        borderRadius: '50%',
-        opacity: 0,
-        transition: 'opacity 0.15s ease',
-      };
-
   return (
     <div className="relative group question-node-enter">
       <div
         className={`w-[200px] border-dashed border-2 transition-all duration-300
+          ${nodeData.isSkeleton ? 'skeleton-pulse' : ''}
           ${isNeuron
             ? `rounded-2xl border-teal-400 dark:border-teal-500 bg-teal-50/50 dark:bg-teal-950/30 shadow-md ${selected ? 'ring-2 ring-teal-400/50' : ''}`
             : `rounded-xl border-teal-400 dark:border-teal-500 bg-teal-50/50 dark:bg-teal-950/30 shadow-sm ${selected ? 'ring-2 ring-teal-400' : ''}`
@@ -51,9 +32,16 @@ export function QuestionNode({ id, data, selected }: NodeProps) {
         <div className="p-3">
           {nodeData.isSkeleton ? (
             <div className="space-y-2">
+              <div className="flex items-center gap-1.5 mb-2">
+                <span className="text-xs font-medium text-teal-500 dark:text-teal-400">Thinking</span>
+                <span className="thinking-dots flex gap-0.5">
+                  <span className="w-1 h-1 rounded-full bg-teal-400 dark:bg-teal-400" />
+                  <span className="w-1 h-1 rounded-full bg-teal-400 dark:bg-teal-400" />
+                  <span className="w-1 h-1 rounded-full bg-teal-400 dark:bg-teal-400" />
+                </span>
+              </div>
               <div className="h-3 rounded shimmer-bg" />
               <div className="h-3 w-3/4 rounded shimmer-bg" />
-              <div className="h-3 w-1/2 rounded shimmer-bg" />
             </div>
           ) : (
             <p className="text-sm text-foreground whitespace-pre-wrap break-words leading-relaxed">
@@ -73,64 +61,32 @@ export function QuestionNode({ id, data, selected }: NodeProps) {
       </button>
 
       {/* Source handles */}
-      <Handle
-        type="source"
-        position={Position.Top}
-        id="s-top"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, top: -5 }}
-      />
-      <Handle
-        type="source"
-        position={Position.Right}
-        id="s-right"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, right: -5 }}
-      />
-      <Handle
-        type="source"
-        position={Position.Bottom}
-        id="s-bottom"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, bottom: -5 }}
-      />
-      <Handle
-        type="source"
-        position={Position.Left}
-        id="s-left"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, left: -5 }}
-      />
+      {(['Top', 'Right', 'Bottom', 'Left'] as const).map((pos) => (
+        <Handle
+          key={`s-${pos}`}
+          type="source"
+          position={Position[pos]}
+          id={`s-${pos.toLowerCase()}`}
+          className="question-handle"
+          style={{
+            [pos === 'Top' ? 'top' : pos === 'Bottom' ? 'bottom' : pos === 'Left' ? 'left' : 'right']: -5,
+          }}
+        />
+      ))}
 
       {/* Target handles */}
-      <Handle
-        type="target"
-        position={Position.Top}
-        id="t-top"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, top: -5 }}
-      />
-      <Handle
-        type="target"
-        position={Position.Right}
-        id="t-right"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, right: -5 }}
-      />
-      <Handle
-        type="target"
-        position={Position.Bottom}
-        id="t-bottom"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, bottom: -5 }}
-      />
-      <Handle
-        type="target"
-        position={Position.Left}
-        id="t-left"
-        className="!opacity-0 group-hover:!opacity-100 transition-opacity duration-150"
-        style={{ ...handleStyle, left: -5 }}
-      />
+      {(['Top', 'Right', 'Bottom', 'Left'] as const).map((pos) => (
+        <Handle
+          key={`t-${pos}`}
+          type="target"
+          position={Position[pos]}
+          id={`t-${pos.toLowerCase()}`}
+          className="question-handle"
+          style={{
+            [pos === 'Top' ? 'top' : pos === 'Bottom' ? 'bottom' : pos === 'Left' ? 'left' : 'right']: -5,
+          }}
+        />
+      ))}
     </div>
   );
 }

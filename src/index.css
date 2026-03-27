@@ -92,6 +92,53 @@
 .is-connecting .react-flow__node:hover {
   filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.4));
 }
+/* Advisor node handles — hidden by default, visible on hover/connecting */
+.advisor-handle {
+  width: 10px !important;
+  height: 10px !important;
+  background: #a78bfa !important;
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+  opacity: 0 !important;
+  transition: opacity 0.2s ease !important;
+}
+.group:hover .advisor-handle,
+.is-connecting .advisor-handle {
+  opacity: 1 !important;
+}
+
+/* Group node handles — hidden by default, visible on hover/connecting */
+.group-handle {
+  width: 10px !important;
+  height: 10px !important;
+  background: #6366f1 !important;
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+  opacity: 0 !important;
+  pointer-events: auto !important;
+  transition: opacity 0.15s ease !important;
+  z-index: 10 !important;
+}
+.group:hover .group-handle,
+.is-connecting .group-handle {
+  opacity: 1 !important;
+}
+
+/* Question node handles — hidden by default, visible on hover/connecting */
+.question-handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: #14b8a6 !important;
+  border: 2px solid #fff !important;
+  border-radius: 50% !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s ease !important;
+}
+.group:hover .question-handle,
+.is-connecting .question-handle {
+  opacity: 1 !important;
+}
+
 /* When a handle is valid connection target, show it highlighted */
 .react-flow__handle-valid {
   background: #3b82f6 !important;
@@ -187,6 +234,26 @@
 
 .question-node-enter {
   animation: fadeSlideIn 300ms ease-out;
+}
+
+/* Pulsating border for skeleton question nodes */
+@keyframes skeletonPulse {
+  0%, 100% { border-color: rgba(var(--question-accent), 0.4); opacity: 0.7; }
+  50% { border-color: rgba(var(--question-accent), 0.9); opacity: 1; }
+}
+
+.skeleton-pulse {
+  animation: skeletonPulse 1.8s ease-in-out infinite;
+}
+
+/* Animated thinking dots */
+.thinking-dots span:nth-child(1) { animation: dotBounce 1.4s ease-in-out infinite 0s; }
+.thinking-dots span:nth-child(2) { animation: dotBounce 1.4s ease-in-out infinite 0.2s; }
+.thinking-dots span:nth-child(3) { animation: dotBounce 1.4s ease-in-out infinite 0.4s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { opacity: 0.3; transform: scale(1); }
+  40% { opacity: 1; transform: scale(1.5); }
 }
 
 /* ── Ghost Edge animations ── */

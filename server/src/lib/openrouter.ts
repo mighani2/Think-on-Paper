@@ -9,7 +9,7 @@ import type { ChatMessage } from './prompts.js';
 
 // ── Config ──────────────────────────────────────────────────────────────────
 
-export const DEFAULT_MODEL = 'google/gemini-2.5-flash';
+export const DEFAULT_MODEL = process.env.DEFAULT_MODEL || 'google/gemini-2.5-flash';
 
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1/chat/completions';
 

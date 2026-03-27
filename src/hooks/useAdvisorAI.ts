@@ -31,9 +31,9 @@ function calculateQuestionPositions(
 
 /**
  * Parse LLM response text into individual questions.
+ * Filters out headers, preambles, and non-question lines.
  */
 function parseQuestions(text: string): string[] {
-  // Try numbered list patterns: "1. ...", "1) ...", "- ...", "* ..."
   const lines = text
     .split('\n')
     .map((l) => l.trim())
@@ -42,13 +42,24 @@ function parseQuestions(text: string): string[] {
   const parsed: string[] = [];
   for (const line of lines) {
     // Strip leading number/bullet markers
-    const cleaned = line.replace(/^\d+[.)]\s*/, '').replace(/^[-*]\s*/, '');
-    if (cleaned.length > 0) {
-      parsed.push(cleaned);
-    }
+    let cleaned = line.replace(/^\d+[.)]\s*/, '').replace(/^[-*]\s*/, '');
+    // Strip markdown bold/italic wrapping
+    cleaned = cleaned.replace(/^\*{1,2}(.*?)\*{1,2}:?\s*$/, '$1').trim();
+
+    if (cleaned.length === 0) continue;
+
+    // Skip header-like lines (short lines ending with ":" or wrapped in **)
+    const isHeader = /^[A-Z]/.test(cleaned) && (cleaned.endsWith(':') || cleaned.length < 30) && !cleaned.includes('?');
+    // Skip preamble lines (sentences that don't ask a question)
+    const isPreamble = !cleaned.includes('?') && cleaned.length < 60 && !cleaned.match(/^(How|What|Why|When|Where|Which|Do|Does|Is|Are|Can|Could|Would|Should|Have|Has|If)\b/i);
+
+    if (isHeader || isPreamble) continue;
+
+    parsed.push(cleaned);
   }
 
   if (parsed.length === 0 && text.trim().length > 0) {
+    // Fallback: take the whole text as one question
     return [text.trim()];
   }
 
@@ -131,8 +142,23 @@ export function useAdvisorAI({
         },
       }));
 
+      // Create the advisor→thought edge + skeleton edges in a single setEdges call
+      const advisorEdge: Edge = {
+        id: `e-advisor-${advisorNode.id}-${targetNode.id}`,
+        source: advisorNode.id,
+        target: targetNode.id,
+        type: 'custom',
+        data: { label: 'analyzing…', direction: 'forward', thickness: 2, isAnalyzing: true },
+        animated: true,
+      };
+
       setNodes((nds) => [...nds, ...skeletonNodes]);
-      setEdges((eds) => [...eds, ...skeletonEdges]);
+      setEdges((eds) => [
+        // Remove any stale advisor→thought edge (e.g. from re-ask)
+        ...eds.filter((e) => !(e.source === advisorNode.id && e.target === targetNode.id)),
+        advisorEdge,
+        ...skeletonEdges,
+      ]);
 
       // Accumulate streamed text
       let accumulated = '';
@@ -173,16 +199,20 @@ export function useAdvisorAI({
               .filter((n): n is Node => n !== null)
           );
 
-          // Remove edges for unused skeleton nodes
+          // Remove edges for unused skeleton nodes + clear "analyzing" label
           const usedSkeletonIds = new Set(skeletonIds.slice(0, questions.length));
           const unusedSkeletonIds = new Set(
             skeletonIds.filter((id) => !usedSkeletonIds.has(id))
           );
-          if (unusedSkeletonIds.size > 0) {
-            setEdges((eds) =>
-              eds.filter((e) => !unusedSkeletonIds.has(e.target))
-            );
-          }
+          setEdges((eds) =>
+            eds
+              .filter((e) => !unusedSkeletonIds.has(e.target))
+              .map((e) =>
+                e.data?.isAnalyzing
+                  ? { ...e, data: { ...e.data, label: '', isAnalyzing: false }, animated: false }
+                  : e
+              )
+          );
 
           // Update advisor node state
           setNodes((nds) =>

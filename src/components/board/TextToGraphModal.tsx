@@ -5,7 +5,9 @@ interface TextToGraphModalProps {
   open: boolean;
   onDismiss: () => void;
   onGenerate: (text: string, complexity: number) => void;
+  onCancel: () => void;
   isGenerating: boolean;
+  error: string | null;
 }
 
 const COMPLEXITY_LABELS: Record<number, { label: string; hint: string }> = {
@@ -16,7 +18,7 @@ const COMPLEXITY_LABELS: Record<number, { label: string; hint: string }> = {
   5: { label: 'Exhaustive', hint: '18+ granular entities' },
 };
 
-export function TextToGraphModal({ open, onDismiss, onGenerate, isGenerating }: TextToGraphModalProps) {
+export function TextToGraphModal({ open, onDismiss, onGenerate, onCancel, isGenerating, error }: TextToGraphModalProps) {
   const [text, setText] = useState('');
   const [complexity, setComplexity] = useState(3);
 
@@ -32,7 +34,9 @@ export function TextToGraphModal({ open, onDismiss, onGenerate, isGenerating }: 
   };
 
   const handleDismiss = () => {
-    if (isGenerating) return;
+    if (isGenerating) {
+      onCancel();
+    }
     setText('');
     setComplexity(3);
     onDismiss();
@@ -114,12 +118,18 @@ export function TextToGraphModal({ open, onDismiss, onGenerate, isGenerating }: 
           </p>
         )}
 
+        {/* Error */}
+        {error && (
+          <p className="text-xs text-red-500 mb-3">
+            {error}
+          </p>
+        )}
+
         {/* Footer */}
         <div className="flex justify-end gap-2">
           <button
             onClick={handleDismiss}
-            disabled={isGenerating}
-            className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-accent disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-accent"
           >
             Cancel
           </button>

@@ -1,8 +1,19 @@
 import { Node, Edge } from '@xyflow/react';
 
+/** Check if a node has real user content (not an empty placeholder) */
+function hasContent(n: Node): boolean {
+  const label = (n.data?.label as string) || '';
+  const trimmed = label.trim().toLowerCase();
+  // Filter out empty nodes and default placeholder text
+  if (!trimmed || trimmed === 'new thought...' || trimmed === 'new thought' || trimmed === 'type a thought...') {
+    return false;
+  }
+  return true;
+}
+
 /**
  * Extract the connected sub-graph (target + 1-hop neighbors) for focused LLM context.
- * Excludes advisor and question node types from the result.
+ * Excludes advisor and question node types and empty placeholder nodes.
  */
 export function extractSubgraph(
   targetNodeId: string,
@@ -19,9 +30,9 @@ export function extractSubgraph(
     neighborIds.add(edge.source);
     neighborIds.add(edge.target);
   }
-  // 3. Filter nodes -- exclude advisor and question node types from LLM context
+  // 3. Filter nodes -- exclude advisor, question, and empty placeholder nodes
   const subNodes = allNodes.filter(
-    (n) => neighborIds.has(n.id) && n.type !== 'advisor' && n.type !== 'question'
+    (n) => neighborIds.has(n.id) && n.type !== 'advisor' && n.type !== 'question' && hasContent(n)
   );
   // 4. Filter edges between remaining sub-graph nodes only
   const subNodeIds = new Set(subNodes.map((n) => n.id));
@@ -65,33 +76,19 @@ export function extractGroupSubgraph(
   const groupNode = allNodes.find((n) => n.id === groupId);
   const childNodes = allNodes.filter(
     (n) => n.parentId === groupId && n.type !== 'advisor' && n.type !== 'question'
+      && hasContent(n) // Skip empty/placeholder nodes
   );
   const memberIds = new Set<string>(childNodes.map((n) => n.id));
   if (groupNode) memberIds.add(groupId);
 
-  // Include edges where at least one endpoint is a group member
-  // but both endpoints must be non-advisor/non-question
-  const relevantNodeIds = new Set(
-    allNodes
-      .filter((n) => n.type !== 'advisor' && n.type !== 'question')
-      .map((n) => n.id)
-  );
+  // Only include edges where BOTH endpoints are group members
+  // This avoids pulling in unrelated external nodes
   const subEdges = allEdges.filter(
-    (e) =>
-      (memberIds.has(e.source) || memberIds.has(e.target)) &&
-      relevantNodeIds.has(e.source) &&
-      relevantNodeIds.has(e.target)
+    (e) => memberIds.has(e.source) && memberIds.has(e.target)
   );
-
-  // Also include nodes connected to group members (1-hop outward)
-  const allRelevantIds = new Set(memberIds);
-  for (const edge of subEdges) {
-    allRelevantIds.add(edge.source);
-    allRelevantIds.add(edge.target);
-  }
 
   const subNodes = allNodes.filter(
-    (n) => allRelevantIds.has(n.id) && n.type !== 'advisor' && n.type !== 'question'
+    (n) => memberIds.has(n.id) && n.type !== 'advisor' && n.type !== 'question'
   );
 
   return { nodes: subNodes, edges: subEdges };

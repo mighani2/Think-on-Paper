@@ -6,6 +6,7 @@ import {
   EdgeProps,
   Position,
   useReactFlow,
+  useStore,
 } from '@xyflow/react';
 import { useBoardTheme } from '../../hooks/useBoardTheme';
 
@@ -15,6 +16,7 @@ export interface CustomEdgeData {
   direction?: 'forward' | 'reverse' | 'both';
   thickness?: 1 | 2 | 4;
   notes?: string;
+  color?: string;
   orderNumber?: number;
   showOrder?: boolean;
   orderPosition?: number;
@@ -319,6 +321,7 @@ function findClosestTOnWaypoints(points: { x: number; y: number }[], px: number,
 
 export function CustomEdge({
   id,
+  source,
   sourceX,
   sourceY,
   targetX,
@@ -336,6 +339,11 @@ export function CustomEdge({
   const { screenToFlowPosition, setEdges } = useReactFlow();
   const [isDragging, setIsDragging] = useState(false);
 
+  // Count outgoing edges from same source to decide label placement
+  const sourceOutCount = useStore((s) =>
+    s.edges.filter((e) => e.source === source).length
+  );
+
   const edgeData = (data as CustomEdgeData) || {};
   const thickness = edgeData.thickness || 2;
   const label = edgeData.label || '';
@@ -344,6 +352,7 @@ export function CustomEdge({
   const isReverse = edgeData.direction === 'reverse';
   const EDGE_COLOR = isNeuron ? NEURON_EDGE_COLOR : CLEAN_EDGE_COLOR;
   const bendOffset = edgeData.bendOffset;
+  const edgeColor = edgeData.color || (isNeuron ? NEURON_EDGE_COLOR : CLEAN_EDGE_COLOR);
 
   // Compute paths and positions
   let edgePath: string;
@@ -398,7 +407,9 @@ export function CustomEdge({
     };
   }, [sourceX, sourceY, labelX, labelY, targetX, targetY, stepWaypoints]);
 
-  const labelPos = edgeData.labelPosition ?? 0.35;
+  // When source has multiple outgoing edges, default label near target to avoid clustering
+  const defaultLabelPos = sourceOutCount > 1 ? 0.8 : 0.5;
+  const labelPos = edgeData.labelPosition ?? defaultLabelPos;
   const labelPoint = getPointOnEdge(labelPos);
 
   const orderPos = edgeData.orderPosition ?? 0.5;
@@ -558,9 +569,9 @@ export function CustomEdge({
         markerStart={markerStart}
         style={{
           ...style,
-          stroke: selected ? SELECTED_COLOR : EDGE_COLOR,
+          stroke: selected ? SELECTED_COLOR : edgeColor,
           strokeWidth: thickness,
-          strokeOpacity: selected ? 1 : isNeuron ? 0.7 : 0.5,
+          strokeOpacity: selected ? 1 : isNeuron ? 0.7 : 0.65,
           ...(isNeuron
             ? {
                 strokeDasharray: '4 6',
@@ -612,7 +623,8 @@ export function CustomEdge({
               transform: `translate(-50%, -50%) translate(${bendHandleX}px, ${bendHandleY}px)`,
               pointerEvents: 'all',
               cursor: cleanCursor,
-              padding: '6px',
+              padding: '10px',
+              zIndex: 10,
             }}
             className="nodrag nopan group"
           >
@@ -673,8 +685,8 @@ export function CustomEdge({
                 <div
                   className={
                     isNeuron
-                      ? 'bg-card backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-semibold border border-border/50 shadow-sm text-foreground/90'
-                      : 'bg-card backdrop-blur-sm px-2 py-0.5 rounded text-xs font-medium border border-border shadow-sm text-foreground'
+                      ? 'bg-background px-2.5 py-1 rounded-full text-xs font-semibold border border-border/50 shadow-sm text-foreground/90'
+                      : 'bg-background px-2 py-0.5 rounded text-xs font-medium border border-border shadow-sm text-foreground'
                   }
                 >
                   {label}

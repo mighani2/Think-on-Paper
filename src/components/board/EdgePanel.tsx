@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import {
   ArrowRightIcon,
   ArrowLeftIcon,
@@ -11,7 +11,17 @@ import {
   ChevronDownIcon,
   HashIcon } from
 'lucide-react';
+import { useReactFlow } from '@xyflow/react';
 import { CustomEdgeData } from './CustomEdge';
+
+/** Tiny hook to get source + target node objects without re-rendering on every node move */
+function useReactFlowNodes(sourceId: string, targetId: string) {
+  const { getNode } = useReactFlow();
+  return useMemo(() => ({
+    sourceNode: getNode(sourceId),
+    targetNode: getNode(targetId),
+  }), [getNode, sourceId, targetId]);
+}
 
 const PRESET_LABELS: { category: string; labels: string[] }[] = [
   { category: 'Logical', labels: ['supports', 'contradicts', 'assumes'] },
@@ -33,6 +43,8 @@ interface EdgePanelProps {
   data: CustomEdgeData;
   sourceHandle: string | null | undefined;
   targetHandle: string | null | undefined;
+  sourceNodeId: string;
+  targetNodeId: string;
   onUpdate: (id: string, data: Partial<CustomEdgeData>) => void;
   onUpdateHandles: (
   id: string,
@@ -68,11 +80,49 @@ const handleOptions: {
   title: 'Left'
 }];
 
+/**
+ * Infer which handle position React Flow would use when sourceHandle/targetHandle is null.
+ * React Flow picks the closest handle pair, so we approximate from node centers.
+ */
+function inferHandlePosition(
+  sourceNode: { position: { x: number; y: number }; measured?: { width?: number; height?: number } } | undefined,
+  targetNode: { position: { x: number; y: number }; measured?: { width?: number; height?: number } } | undefined,
+  side: 'source' | 'target',
+): HandlePosition {
+  if (!sourceNode || !targetNode) return side === 'source' ? 'bottom' : 'top';
+
+  const sw = sourceNode.measured?.width || 160;
+  const sh = sourceNode.measured?.height || 50;
+  const tw = targetNode.measured?.width || 160;
+  const th = targetNode.measured?.height || 50;
+
+  const sCx = sourceNode.position.x + sw / 2;
+  const sCy = sourceNode.position.y + sh / 2;
+  const tCx = targetNode.position.x + tw / 2;
+  const tCy = targetNode.position.y + th / 2;
+
+  const dx = tCx - sCx;
+  const dy = tCy - sCy;
+
+  // Pick the dominant axis
+  if (Math.abs(dx) > Math.abs(dy)) {
+    // Horizontal dominant
+    if (side === 'source') return dx > 0 ? 'right' : 'left';
+    return dx > 0 ? 'left' : 'right';
+  } else {
+    // Vertical dominant
+    if (side === 'source') return dy > 0 ? 'bottom' : 'top';
+    return dy > 0 ? 'top' : 'bottom';
+  }
+}
+
 export function EdgePanel({
   edgeId,
   data,
   sourceHandle,
   targetHandle,
+  sourceNodeId,
+  targetNodeId,
   onUpdate,
   onUpdateHandles,
   onDelete,
@@ -82,8 +132,14 @@ export function EdgePanel({
   const thickness = data.thickness || 2;
   const label = data.label || '';
   const notes = data.notes || '';
-  const currentSource = sourceHandle as HandlePosition || 'bottom';
-  const currentTarget = targetHandle as HandlePosition || 'top';
+
+  // Get node positions from React Flow store to infer handle positions when null
+  const { sourceNode, targetNode } = useReactFlowNodes(sourceNodeId, targetNodeId);
+  // Strip 's-'/'t-' prefix from handle IDs (advisor/group/question nodes use prefixed IDs)
+  const normalizedSource = sourceHandle?.replace(/^s-/, '') as HandlePosition | undefined;
+  const normalizedTarget = targetHandle?.replace(/^t-/, '') as HandlePosition | undefined;
+  const currentSource = normalizedSource || inferHandlePosition(sourceNode, targetNode, 'source');
+  const currentTarget = normalizedTarget || inferHandlePosition(sourceNode, targetNode, 'target');
   const [showNotes, setShowNotes] = useState(!!notes);
   const [showBadgeColors, setShowBadgeColors] = useState(false);
   const [showLabelPresets, setShowLabelPresets] = useState(false);
